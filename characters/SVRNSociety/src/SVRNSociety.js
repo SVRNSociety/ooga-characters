@@ -93,15 +93,15 @@
     H.slab(g, [[0, 1.24, z], [-0.24, 1.44, z], [-0.58, 1.3, z], [-0.86, 1.12, z], [-0.32, 1.06, z]], F, 0.045, 1, LIP, LIP_DK);
     H.slab(g, [[0, 1.24, z], [0.32, 1.06, z], [0.86, 1.12, z], [0.58, 1.3, z], [0.24, 1.44, z]], F, 0.045, 1, LIP, LIP_DK);
     H.slab(g, [[-0.8, 1.1, z + 0.01], [-0.42, 0.74, z + 0.01], [0, 0.64, z + 0.01], [0.42, 0.74, z + 0.01], [0.8, 1.1, z + 0.01], [0, 1.18, z + 0.01]], F, 0.05, 1, LIP, LIP_LT);
-    H.slab(g, H.rect(-2.74, -2.58, 2.72, 2.88, z + 0.02, 0), F, 0.03, 1, MOLE);
+    H.slab(g, H.rect(-2.9, -2.48, 2.55, 2.98, z + 0.03, 0.05), F, 0.05, 1, "#120c09");
     H.slab(g, H.rect(-1.08, -0.96, 1.34, 1.46, z + 0.02, 0), F, 0.022, 1, MOLE);
     return g;
   };
 
   const chestMark = () => {
-    const H = BL.heroBody, g = geometry(), F = H.FRONT, INK = "#171412";
-    const cx = 0, cy = 4.55, cz = 1.92, s = 0.88;
-    const put = (pts) => H.slab(g, pts.map(([x, y]) => [cx + x * s, cy + y * s, cz]), F, 0.06, 1, INK);
+    const H = BL.heroBody, g = geometry(), F = H.FRONT;
+    const cx = 0, cy = 4.62, cz = 1.98, s = 0.7, INK = "#f7f5f2";
+    const put = (pts) => H.slab(g, pts.map(([x, y]) => [cx + x * s, cy + y * s, cz]), F, 0.05, 1, INK);
     const brace = (x0, dir) => {
       put([[x0 + dir * -0.22, 0.52], [x0 + dir * -0.04, 0.7], [x0 + dir * 0.14, 0.7], [x0 + dir * 0.08, 0.42]]);
       put([[x0 + dir * -0.22, 0.56], [x0 + dir * 0.08, 0.46], [x0 + dir * 0.02, 0.06], [x0 + dir * -0.22, 0.06]]);
@@ -194,53 +194,57 @@
   };
 
   const CU = 0.025;
-  const CP = ["#f1e0c4", "#e4d0ae", "#6b4632", "#4a3326", "#fbfaf6", "#a6dcf0", "#14110f", "#ffffff", "#e7a0b0"];
-  const C = { body: 0, shade: 1, seal: 2, sealDk: 3, white: 4, eye: 5, pupil: 6, glint: 7, nose: 8 };
+  const CP = ["#e8d2ae", "#d2b48a", "#b89068", "#5c4030", "#3e291c", "#ffffff", "#4eb6e8", "#0c0c0c", "#ffffff", "#e7a0b0"];
+  const C = { body: 0, shade: 1, warm: 2, seal: 3, sealDk: 4, white: 5, eye: 6, pupil: 7, glint: 8, nose: 9 };
   const catBody = () => {
     const v = makeVox();
-    v.fill(-4, 3, 11, 16, -8, 5, C.body);
-    v.fill(-5, 4, 11, 15, -8, -1, C.body);
-    v.fill(-5, 4, 12, 16, 2, 6, C.body);
-    v.fill(-2, 1, 17, 17, -5, 2, C.body);
-    v.fill(-3, 2, 11, 11, -5, 3, C.shade);
-    v.fill(-5, -3, 10, 13, -11, -8, C.body);
-    v.fill(2, 4, 10, 13, -11, -8, C.body);
+    v.fill(-4, 3, 11, 16, -7, 5, C.body);
+    v.fill(-5, 4, 11, 15, -7, -1, C.body);
+    v.fill(-5, 4, 12, 16, 1, 5, C.body);
+    v.fill(-3, 2, 15, 16, -7, -1, C.shade);
+    v.fill(-2, 1, 16, 17, -6, 1, C.shade);
+    v.fill(-3, 2, 12, 15, -8, -5, C.warm);
+    v.fill(-2, 1, 14, 16, -9, -7, C.seal);
+    v.fill(-5, -3, 10, 13, -11, -8, C.warm);
+    v.fill(2, 4, 10, 13, -11, -8, C.warm);
     v.fill(-4, -3, 9, 11, -12, -10, C.shade);
     v.fill(2, 3, 9, 11, -12, -10, C.shade);
-    v.fill(-4, 3, 12, 15, 6, 7, C.body);
-    v.fill(-3, 2, 11, 14, 7, 8, C.shade);
-    v.fill(-1, 0, 12, 14, 8, 9, C.white);
-    v.fill(-1, 0, 11, 13, 9, 10, C.white);
-    v.fill(-2, 1, 15, 17, 4, 7, C.body);
-    v.fill(-3, 2, 16, 21, 5, 11, C.body);
-    v.fill(-2, 1, 20, 21, 7, 11, C.seal);
-    v.fill(-3, 2, 17, 21, 11, 12, C.seal);
-    v.fill(-2, 1, 16, 18, 12, 14, C.seal);
+    v.fill(-5, 4, 11, 15, 6, 7, C.body);
+    v.fill(-4, 3, 10, 14, 7, 8, C.body);
+    v.fill(-6, -4, 12, 14, 6, 7, C.shade);
+    v.fill(3, 5, 12, 14, 6, 7, C.shade);
+    v.fill(-3, 2, 9, 13, 8, 9, C.body);
+    v.fill(-5, -3, 11, 13, 7, 8, C.shade);
+    v.fill(2, 4, 11, 13, 7, 8, C.shade);
+    v.fill(-1, 0, 11, 14, 8, 9, C.white);
+    v.fill(-1, 0, 12, 13, 9, 10, C.white);
+    v.fill(-2, 1, 15, 17, 3, 6, C.body);
+    v.fill(-3, 2, 16, 20, 5, 9, C.body);
+    v.fill(-2, 1, 19, 21, 6, 9, C.warm);
+    v.fill(-3, 2, 17, 21, 10, 12, C.seal);
+    v.fill(-2, 1, 16, 18, 12, 13, C.seal);
     v.fill(-1, 0, 15, 16, 12, 14, C.white);
     v.fill(-1, 0, 18, 18, 14, 14, C.nose);
-    v.fill(-3, -1, 19, 21, 13, 14, C.eye);
-    v.fill(-2, -2, 19, 20, 14, 14, C.pupil);
-    v.set(-1, 21, 14, C.glint);
-    v.fill(0, 2, 19, 21, 13, 14, C.eye);
-    v.fill(1, 1, 19, 20, 14, 14, C.pupil);
-    v.set(0, 21, 14, C.glint);
+    v.set(-3, 20, 12, C.glint); v.set(-2, 20, 12, C.eye);
+    v.set(-3, 19, 12, C.eye); v.set(-2, 19, 12, C.pupil);
+    v.set(2, 20, 12, C.glint); v.set(1, 20, 12, C.eye);
+    v.set(2, 19, 12, C.eye); v.set(1, 19, 12, C.pupil);
     v.fill(-5, -4, 16, 18, 8, 11, C.body);
-    v.fill(-6, -5, 17, 18, 9, 10, C.shade);
+    v.fill(-6, -5, 16, 18, 9, 10, C.shade);
     v.fill(3, 4, 16, 18, 8, 11, C.body);
-    v.fill(4, 5, 17, 18, 9, 10, C.shade);
+    v.fill(4, 5, 16, 18, 9, 10, C.shade);
     v.fill(-4, -2, 21, 22, 7, 10, C.seal);
     v.fill(-3, -2, 23, 23, 8, 9, C.seal);
-    v.set(-3, 24, 8, C.seal);
-    v.set(-3, 25, 8, C.sealDk);
+    v.set(-3, 24, 8, C.seal); v.set(-3, 25, 8, C.sealDk);
     v.fill(1, 3, 21, 22, 7, 10, C.seal);
     v.fill(1, 2, 23, 23, 8, 9, C.seal);
-    v.set(2, 24, 8, C.seal);
-    v.set(2, 25, 8, C.sealDk);
+    v.set(2, 24, 8, C.seal); v.set(2, 25, 8, C.sealDk);
     return v;
   };
   const catLeg = () => {
     const v = makeVox();
-    v.fill(-1, 1, -7, -1, -1, 1, C.seal);
+    v.fill(-1, 1, -5, -1, -1, 1, C.warm);
+    v.fill(-1, 1, -8, -5, -1, 1, C.seal);
     v.fill(-1, 1, -6, -3, -3, -2, C.seal);
     v.fill(0, 0, -5, -4, -4, -3, C.sealDk);
     v.fill(-1, 1, -11, -8, -1, 1, C.white);
@@ -249,9 +253,9 @@
   };
   const catTail = () => {
     const v = makeVox();
-    const steps = [[0, 0, 3], [1, -1, 3], [2, -2, 3], [2, -3, 2], [3, -4, 2], [4, -5, 2], [5, -5, 3], [6, -4, 3], [7, -3, 2], [8, -2, 2], [9, -1, 2], [10, 0, 2]];
-    for (const [y, z, t] of steps) v.fill(t > 2 ? -1 : 0, 1, y, y + 1, z - 1, z, C.seal);
-    v.fill(0, 1, 9, 11, -1, 1, C.sealDk);
+    const steps = [[0, 0], [1, -1], [1, -2], [2, -3], [3, -4], [4, -5], [5, -6], [6, -6], [7, -5], [8, -4], [9, -3], [10, -2], [11, -1], [12, 0]];
+    for (const [y, z] of steps) v.fill(-1, 1, y, y + 2, z - 1, z + 1, C.seal);
+    v.fill(-1, 1, 10, 14, -2, 2, C.sealDk);
     return v;
   };
   const toshi = (k) => {
@@ -273,63 +277,63 @@
     node.packAt = { y: 17 * CU, z: -1 * CU, scale: 0.55 };
     return node;
   };
-  const GOWN = "#f4f1ea", GOWN_DK = "#e2ddd3";
-  const SHOE = "#c8102e", SHOE_HI = "#e4455c", HEEL = "#6a0816";
+  const TANK = "#ab0a0b", TANK_DK = "#7c0708", SHORTS = "#f4f4f2", BAND = "#d4d0c8";
+  const CANVAS = "#f3f3f1", SOLE_W = "#f7f7f5", STRIPE = "#2a2a2e", LACE = "#1a1a1c", CAP = "#fbfbfb";
   BL.characters.add({
     handle: "SVRNSociety",
     display: "Humble Warrior",
     joined: 1795200111,
     lastCommit: 1795200111,
-    look: { build: "slim", skin: "#e9b99a", hair: "#7b3a1d", eyeColor: "#6f8a3c", face: "nose", height: 1.0, noBrow: true, wideEyes: true },
+    look: { build: "slim", skin: "#e9b99a", hair: "#7b3a1d", eyeColor: "#6f8a3c", face: "nose", height: 1.0, noBrow: true, wideEyes: true, noFlaps: true },
     voice: { poke: "You are loved.", idle: ["Stay humble, stack sats.", "SVRN under God, not man."] },
     dress: {
       torso(k, v) {
-        const cloth = k.color(GOWN), seam = k.color(GOWN_DK), skin = k.P.skin, line = k.color("#c49278");
-        k.loin = [cloth, cloth];
-        v.fill(0, 8, 0, 2, 0, 5, cloth);
-        v.fill(1, 7, 3, 7, 1, 4, cloth);
-        v.fill(1, 7, 3, 3, 1, 4, seam);
-        v.fill(2, 6, 7, 7, 3, 4, skin);
-        v.fill(3, 5, 6, 6, 3, 4, skin);
-        v.set(1, 7, 4, line); v.set(7, 7, 4, line);
-        v.set(1, 7, 3, line); v.set(7, 7, 3, line);
-        v.set(2, 6, 4, line); v.set(6, 6, 4, line);
-        v.set(2, 6, 3, line); v.set(6, 6, 3, line);
+        const red = k.color(TANK), edge = k.color(TANK_DK), white = k.color(SHORTS), band = k.color(BAND), skin = k.P.skin;
+        v.fill(0, 8, 0, 3, 0, 5, white);
+        v.fill(2, 6, 3, 3, 4, 5, band);
+        v.fill(0, 8, 4, 7, 0, 5, red);
+        v.fill(2, 6, 7, 7, 3, 5, skin);
+        v.fill(3, 5, 6, 6, 4, 5, skin);
+        v.set(1, 7, 5, edge); v.set(7, 7, 5, edge);
+        v.set(2, 6, 5, edge); v.set(6, 6, 5, edge);
       },
       gear(k) {
-        const shoe = k.color(SHOE), sole = k.color(HEEL), u = k.u;
+        const u = k.u, white = k.color(SHORTS);
         const arm = makeVox();
         arm.fill(0, 2, 2, 7, 0, 2, k.skinJ);
         arm.fill(-1, 3, 0, 1, -1, 3, k.skinJ);
         k.parts.armR.geometry = k.parts.armL.geometry = k.vg(arm, { x: -1.5 * u, y: -11 * u, z: -1.5 * u });
-        const foot = (side) => {
+        const leg = () => {
           const v = makeVox();
-          v.fill(0, 3, 2, 4, 0, 3, k.skinJ);
-          v.fill(0, 3, 1, 1, 0, 3, shoe);
-          v.fill(0, 3, 0, 0, 0, 5, sole);
-          v.set(side < 0 ? 3 : 0, 0, 6, sole);
-          v.set(side < 0 ? 1 : 2, 0, 6, sole);
+          v.fill(0, 3, 4, 4, 0, 3, white);
+          v.fill(0, 3, 2, 3, 0, 3, k.skinJ);
+          v.fill(0, 3, 0, 1, 0, 5, k.skinJ);
           return v;
         };
-        k.parts.legR.geometry = k.vg(foot(-1), { x: -2 * u, y: -5 * u, z: -2.5 * u });
-        k.parts.legL.geometry = k.vg(foot(1), { x: -2 * u, y: -5 * u, z: -2.5 * u });
+        k.parts.legR.geometry = k.vg(leg(), { x: -2 * u, y: -5 * u, z: -2.5 * u });
+        k.parts.legL.geometry = k.vg(leg(), { x: -2 * u, y: -5 * u, z: -2.5 * u });
       },
       model(k, wear) {
-        const { H, body, u } = withFace(k, wear), g = geometry();
+        const { H, body, u } = withFace(k, wear), F = H.FRONT;
         body.torso = merge(body.torso, H.scaled(chestMark(), u));
-        H.loft(g, [[0, 1.3, 1.4, 0.4], [-1.5, 1.3, 1.4, 0.4], [-3.2, 1, 1.1, 0.35, 0, 0.08], [-4.3, 1.05, 1.15, 0.35], [-5.5, 0.78, 0.86, 0.26]], SKIN);
-        H.loft(g, [[-7, 0.1, 0.12, 0.03, 0, -1.28], [-5.55, 0.12, 0.14, 0.04, 0, -1.16]], HEEL);
-        H.loft(g, [[-5.6, 0.5, 0.38, 0.14, 0, -1.05], [-5.2, 0.78, 0.52, 0.18, 0, -0.2]], SHOE);
-        H.loft(g, [[-5.4, 0.58, 0.34, 0.12, 0, 0.4], [-6.05, 0.46, 0.36, 0.12, 0, 1.35], [-6.55, 0.28, 0.2, 0.08, 0, 2.15], [-6.88, 0.1, 0.07, 0.03, 0, 2.8]], SHOE);
-        H.loft(g, [[-7, 0.28, 0.32, 0.08, 0, 1.7], [-6.9, 0.12, 0.12, 0.04, 0, 2.5]], HEEL);
-        const tip = [0, -6.96, 3.48];
-        H.poly(g, [[-0.16, -6.84, 2.65], [0.16, -6.84, 2.65], tip], SHOE, [0, 1, 0.22], 0.1);
-        H.poly(g, [[-0.16, -7, 2.65], tip, [0.16, -7, 2.65]], HEEL, [0, -1, 0.12]);
-        H.poly(g, [[-0.16, -7, 2.65], [-0.16, -6.84, 2.65], tip], SHOE, [-1, 0, 0.16], 0.08);
-        H.poly(g, [[0.16, -6.84, 2.65], [0.16, -7, 2.65], tip], SHOE, [1, 0, 0.16], 0.08);
-        H.slab(g, [[-0.16, -6.05, 0.85], [0.16, -6.05, 0.85], [0.08, -6.55, 2.15], [-0.08, -6.55, 2.15]], [0, 0.4, 0.92], 0.028, 1, SHOE_HI, SHOE_HI, 0.15);
-        const mesh = H.scaled(g, u);
-        body.leg = body.legL = mesh;
+        const shoe = (inner) => {
+          const g = geometry();
+          H.loft(g, [[-7, 1.38, 2.35, 0.32, 0, 0.58], [-6.68, 1.32, 2.28, 0.3, 0, 0.58]], SOLE_W);
+          H.loft(g, [[-6.68, 1.26, 2.18, 0.28, 0, 0.55], [-6.56, 1.22, 2.12, 0.26, 0, 0.52]], STRIPE, [false, false]);
+          H.loft(g, [[-6.54, 1.2, 2.12, 0.28, 0, 0.52], [-5.85, 1.08, 1.55, 0.26, 0, 0.12], [-5.05, 0.96, 1.12, 0.24, 0, -0.06], [-4.48, 0.98, 1.08, 0.22, 0, -0.04]], CANVAS, [false, false]);
+          H.loft(g, [[-6.56, 1.02, 0.48, 0.2, 0, 2.28], [-6.02, 0.92, 0.38, 0.16, 0, 2.22]], CAP);
+          for (let i = 0; i < 4; i++) {
+            const y = -6.22 + i * 0.32;
+            H.slab(g, H.rect(-0.1, 0.1, y, y + 0.07, 1.62, 0), F, 0.035, 1, LACE);
+            H.slab(g, H.rect(-0.32, -0.2, y - 0.02, y + 0.1, 1.52, 0), F, 0.03, 1, LACE);
+            H.slab(g, H.rect(0.2, 0.32, y - 0.02, y + 0.1, 1.52, 0), F, 0.03, 1, LACE);
+          }
+          const px = inner * 1.02;
+          H.slab(g, [[px, -4.78, -0.12], [px, -4.62, 0.08], [px, -4.78, 0.28], [px, -5.05, 0.28], [px, -5.2, 0.08], [px, -5.05, -0.12]], [inner, 0, 0], 0.045, 0.82, "#e7e2d8", "#c9c4ba");
+          return H.scaled(g, u);
+        };
+        body.leg = merge(body.leg, shoe(1));
+        body.legL = merge(body.legL, shoe(-1));
         return body;
       },
       club: (k) => ({ default: swordGeometry(k.h), rest: { x: 0.95, z: 0 }, carry: { x: 0.95, z: 0 } }),
