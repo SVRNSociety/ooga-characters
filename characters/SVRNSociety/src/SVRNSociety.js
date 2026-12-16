@@ -101,28 +101,23 @@
   };
 
   const hairFront = () => {
-    const H = BL.heroBody, g = geometry(), C = "#c47848", D = "#8d4a2c";
-    const sheet = (n, m, at, color, nrm) => {
-      const rows = [];
-      for (let i = 0; i <= n; i++) {
-        const row = [];
-        for (let s = 0; s <= m; s++) row.push(at(i / n, s / m));
-        rows.push(row);
-      }
-      const back = [-nrm[0], -nrm[1], -nrm[2]];
-      for (let p = 0; p < n; p++) for (let s = 0; s < m; s++) {
-        const q = [rows[p][s], rows[p][s + 1], rows[p + 1][s + 1], rows[p + 1][s]];
-        H.poly(g, q, color, nrm);
-        H.poly(g, q.slice().reverse(), D, back);
-      }
-    };
+    const H = BL.heroBody, g = geometry(), DK = "#4a2c1c", MID = "#5a3522", CAR = "#c99a62", HI = "#b9824e";
+    const strand = (pts, w, color) => H.loft(g, pts.map((p) => [p[1], w, w * 0.55, w * 0.32, p[0], p[2]]), color);
     for (const side of [-1, 1]) {
-      sheet(7, 6, (t, s) => {
-        const y = 6.85 - t * 1.4;
-        const front = y > 6.2 ? 2.05 + (6.85 - y) * 1.15 : 2.8 + (6.2 - y) * 0.15;
-        return [side * (0.1 + s * 2.65), y, front + 0.22];
-      }, C, [0, 0.15, 1]);
-      sheet(8, 4, (t, s) => [side * (2.15 + s * 1.05), 5.3 - t * 6.6, 2.35 + s * 0.4 - t * 0.2], C, [side, 0, 0.35]);
+      const s = side;
+      for (const [x0, x1, col] of [[0.4, 0.98, DK], [1.08, 1.6, MID], [1.7, 2.2, CAR], [2.28, 2.78, DK]]) {
+        const cx = s * (x0 + x1) / 2, w = (x1 - x0) * 0.42;
+        H.loft(g, [[7.08, w, 0.18, w * 0.36, cx, 1.9], [7.36, w * 0.72, 0.14, w * 0.3, cx * 0.8, 1.66], [7.55, w * 0.46, 0.1, w * 0.24, cx * 0.62, 1.46]], col);
+      }
+      const locks = [
+        [DK, [0.32, 6.5, 2.38], [3.3, 5.1, 3.02], [2.55, 2.5, 3.2], [3.45, -1.6, 3.08]],
+        [CAR, [0.82, 6.6, 2.3], [3.8, 4.95, 3.08], [2.95, 2.4, 3.24], [3.85, -1.75, 3.12]],
+        [MID, [0.48, 6.42, 2.46], [2.7, 5.15, 2.98], [3.55, 2.55, 3.16], [2.5, -1.45, 3.06]],
+        [HI, [1.12, 6.58, 2.26], [3.05, 4.9, 3.04], [3.9, 2.35, 3.22], [2.9, -1.85, 3.1]],
+        [DK, [0.62, 6.48, 2.42], [3.55, 5.0, 3.1], [2.7, 1.15, 3.18], [3.6, -1.5, 3.14]],
+        [MID, [0.98, 6.52, 2.34], [2.85, 5.05, 3.0], [3.7, 1.05, 3.2], [2.65, -1.7, 3.08]]
+      ];
+      for (const [col, a, b, c, d] of locks) strand([a, b, c, d].map(([x, y, z]) => [s * x, y, z]), 0.16, col);
     }
     return g;
   };
@@ -264,7 +259,7 @@
     display: "Humble Warrior",
     joined: 1795200111,
     lastCommit: 1795200111,
-    look: { build: "slim", skin: "#e9b99a", hair: "#c47848", eyeColor: "#1fae5b", face: "nose", height: 1.12, noBrow: true, wideEyes: true, noFlaps: true },
+    look: { build: "slim", skin: "#e9b99a", hair: "#5a3522", eyeColor: "#1fae5b", face: "nose", height: 1.12, noBrow: true, wideEyes: true, noFlaps: true },
     voice: { poke: "You are loved.", idle: ["Stay humble, stack sats.", "SVRN under God, not man."] },
     dress: {
       torso(k, v) {
@@ -291,28 +286,32 @@
       },
       model(k, wear) {
         const { H, body, u } = withFace(k, wear), F = H.FRONT, g = geometry();
-        H.loft(g, [[1.55, 3.05, 2.05, 0.45], [1.78, 3.08, 2.08, 0.45]], LEATHER);
-        H.loft(g, [[2.05, 3.02, 2.02, 0.42], [2.28, 3.05, 2.05, 0.42]], LEATHER);
-        H.slab(g, H.rect(-0.22, 0.22, 1.5, 1.85, 2.15, 0), F, 0.04, 1, "#e6b325", "#f4d56a", 0.45);
-        H.slab(g, H.rect(-0.22, 0.22, 2.0, 2.35, 2.12, 0), F, 0.04, 1, "#e6b325", "#f4d56a", 0.45);
+        H.loft(g, [[1.45, 2.95, 1.95, 0.4], [1.68, 2.98, 1.98, 0.4]], LEATHER);
+        H.loft(g, [[2.05, 2.95, 1.95, 0.38], [2.28, 2.98, 1.98, 0.38]], LEATHER);
+        H.slab(g, H.rect(-0.28, 0.28, 1.48, 1.72, 2.2, 0), F, 0.035, 1, "#e6b325", "#f4d56a", 0.5);
+        H.slab(g, H.rect(-0.28, 0.28, 2.02, 2.26, 2.18, 0), F, 0.035, 1, "#e6b325", "#f4d56a", 0.5);
         const ribbon = (x0, y0, x1, y1) => {
-          const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len * 0.95, ny = dx / len * 0.95;
-          H.poly(g, [[x0 + nx, y0 + ny, 2.45], [x0 - nx, y0 - ny, 2.45], [x1 - nx, y1 - ny, 2.45], [x1 + nx, y1 + ny, 2.45]], LEATHER, F);
+          const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len * 0.32, ny = dx / len * 0.32;
+          H.poly(g, [[x0 + nx, y0 + ny, 2.5], [x0 - nx, y0 - ny, 2.5], [x1 - nx, y1 - ny, 2.5], [x1 + nx, y1 + ny, 2.5]], LEATHER, F);
         };
-        ribbon(-1.85, 7.6, 1.4, 2.05);
-        ribbon(1.85, 7.6, -1.4, 2.05);
-        H.slab(g, H.rect(-0.32, 0.32, 4.35, 5.05, 2.55, 0.06), F, 0.05, 1, "#e6b325", "#f6d56a", 0.7);
+        ribbon(-1.55, 7.5, 1.2, 1.7);
+        ribbon(1.55, 7.5, -1.2, 1.7);
+        H.slab(g, H.rect(-0.22, 0.22, 4.45, 4.9, 2.58, 0.04), F, 0.04, 1, "#e6b325", "#f6d56a", 0.75);
         body.torso = merge(body.torso, H.scaled(g, u));
-        const shorts = H.scaled(H.loft(geometry(), [[0.1, 1.7, 1.8, 0.4], [-0.4, 1.85, 1.95, 0.45], [-1.35, 1.7, 1.8, 0.4], [-1.7, 1.55, 1.65, 0.38]], "#ffffff"), u);
+        const shorts = H.scaled(H.loft(geometry(), [[0.05, 1.42, 1.55, 0.32], [-0.25, 1.5, 1.62, 0.34], [-1.15, 1.38, 1.48, 0.3], [-1.45, 1.22, 1.32, 0.28]], "#ffffff"), u);
         const boot = () => {
-          const b = geometry();
-          H.loft(b, [[-7.15, 1.65, 2.65, 0.36, 0, 0.68], [-6.4, 1.45, 2.25, 0.32, 0, 0.5]], "#4a2e1c");
-          H.loft(b, [[-6.35, 1.6, 1.95, 0.32, 0, 0.32], [-5.1, 1.65, 1.95, 0.32, 0, 0.26], [-4.0, 1.72, 2.05, 0.34, 0, 0.28], [-2.85, 1.8, 2.1, 0.36, 0, 0.3]], "#7a4328", [false, false]);
-          H.loft(b, [[-2.85, 2.05, 2.3, 0.38, 0, 0.34], [-2.5, 1.88, 2.1, 0.36, 0, 0.3]], "#9a5c38");
-          for (let i = 0; i < 7; i++) {
-            const y = -6.0 + i * 0.45;
-            H.slab(b, H.rect(-0.09, 0.09, y, y + 0.04, 2.15, 0), F, 0.02, 1, "#24160e");
+          const b = geometry(), SOLE = "#1a100c", VAMP = "#3a2618", SHAFT = "#5c3824", CUFF = "#c4a06a", LACE = "#120c08";
+          H.loft(b, [[-7.48, 1.38, 2.4, 0.16, 0, 0.82], [-6.82, 1.34, 2.15, 0.14, 0, 0.78]], SOLE);
+          H.loft(b, [[-6.92, 0.52, 0.4, 0.14, 0, 2.72], [-6.5, 1.34, 1.95, 0.26, 0, 1.02], [-5.82, 1.26, 1.5, 0.24, 0, 0.32], [-5.42, 1.1, 1.18, 0.2, 0, 0.1]], VAMP);
+          H.loft(b, [[-5.38, 1.02, 1.12, 0.18, 0, 0.1], [-4.55, 1.08, 1.16, 0.18, 0, 0.1], [-3.72, 1.14, 1.22, 0.2, 0, 0.12]], SHAFT, [false, false]);
+          H.loft(b, [[-3.72, 1.14, 1.22, 0.16, 0, 0.12], [-3.46, 1.32, 1.42, 0.14, 0, 0.16]], CUFF, [false, false]);
+          for (let i = 0; i < 4; i++) {
+            const y = -5.12 + i * 0.38;
+            H.slab(b, [[-0.3, y, 1.4], [0.3, y + 0.2, 1.52], [0.18, y + 0.28, 1.52], [-0.4, y + 0.08, 1.4]], F, 0.03, 1, LACE);
+            H.slab(b, [[0.3, y + 0.02, 1.44], [-0.3, y + 0.22, 1.56], [-0.18, y + 0.3, 1.56], [0.4, y + 0.1, 1.44]], F, 0.03, 1, LACE);
           }
+          H.slab(b, [[-0.22, -6.35, 2.95], [0.22, -6.15, 3.08], [0.12, -6.08, 3.08], [-0.3, -6.28, 2.95]], F, 0.025, 1, LACE);
+          H.slab(b, [[0.22, -6.34, 2.98], [-0.22, -6.14, 3.1], [-0.12, -6.07, 3.1], [0.3, -6.27, 2.98]], F, 0.025, 1, LACE);
           return H.scaled(b, u);
         };
         const worn = boot();
