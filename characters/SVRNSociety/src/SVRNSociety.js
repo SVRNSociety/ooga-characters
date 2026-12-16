@@ -58,12 +58,12 @@
       for (let i = 0; i <= 12; i++) {
         const t = i / 12, p = 0.67;
         const arch = t <= p ? Math.sin(t / p * Math.PI / 2) : Math.cos((t - p) / (1 - p) * Math.PI / 2);
-        const th = (t <= p ? 0.018 + 0.006 * arch : 0.02 * arch);
+        const th = (t <= p ? 0.009 + 0.003 * arch : 0.01 * arch);
         const y = 3.9 + 0.64 * arch, x = s * (0.46 + t * 2.28);
         top.push([x, y + th * 0.4, z]);
         bot.push([x, y - th * 0.6, z]);
       }
-      H.slab(g, top.concat(bot.reverse()), F, 0.022, 1, BROW, "#100804");
+      H.slab(g, top.concat(bot.reverse()), F, 0.012, 1, BROW, "#100804");
       H.slab(g, H.rect(s * 0.68, s * 2.58, 2.48, 3.84, z - 0.02, 0), F, 0.07, 1, SKIN);
       const lid = [], lidB = [];
       for (let i = 0; i <= 8; i++) {
@@ -98,8 +98,8 @@
     H.slab(g, [[-0.8, 1.1, z + 0.01], [-0.42, 0.74, z + 0.01], [0, 0.64, z + 0.01], [0.42, 0.74, z + 0.01], [0.8, 1.1, z + 0.01], [0, 1.18, z + 0.01]], F, 0.05, 1, LIP, LIP_LT);
     H.slab(g, H.rect(-2.9, -2.48, 2.55, 2.98, z + 0.03, 0.05), F, 0.05, 1, "#120c09");
     H.slab(g, H.rect(-1.08, -0.96, 1.34, 1.46, z + 0.02, 0), F, 0.022, 1, MOLE);
-    H.slab(g, H.rect(-1.65, 1.65, 4.7, 4.84, 3.24, 0), F, 0.028, 1, "#e6b325", "#f6d56a", 0.4);
-    H.slab(g, H.rect(-0.18, 0.18, 4.62, 4.96, 3.28, 0.05), F, 0.04, 1, "#fff4c8", "#fff4c8", 0.95);
+    H.slab(g, H.rect(-2.15, 2.15, 4.42, 5.05, 3.18, 0.1), F, 0.055, 0.78, "#e6b325", "#f6d56a", 0.55);
+    H.slab(g, [[0, 4.15, 3.32], [0.36, 4.78, 3.4], [0, 5.42, 3.32], [-0.36, 4.78, 3.4]], F, 0.08, 0.7, "#fff6d2", "#fff6d2", 1);
     return g;
   };
 
@@ -107,23 +107,10 @@
     const v = makeVox();
     const grain = (x, y, z) => ((Math.imul(x + 3, 73856093) ^ Math.imul(y + 5, 19349663) ^ Math.imul(z + 7, 83492791)) >>> 0) % 100;
     const lock = (x, y, z) => v.set(x, y, z, grain(x, y, z) < 16 ? 3 : 2);
-    for (let x = -1; x <= 7; x++) for (let z = -1; z <= 6; z++) {
-      const edge = (x === -1 || x === 7 ? 1 : 0) + (z === -1 || z === 6 ? 1 : 0);
-      const open = z >= 5 && x <= 3;
-      const part = x === 2 && z >= 4;
-      if (edge < 2) {
-        if (!open) lock(x, 6, z);
-        if (!(z === 6 && x <= 4) && !part) lock(x, 7, z);
-      }
-      if (!edge && !part) lock(x, 8, z);
-      if (x >= 1 && x <= 5 && z >= 1 && z <= 4 && !part) lock(x, 9, z);
+    for (let x = 1; x <= 5; x++) for (let z = 1; z <= 4; z++) {
+      lock(x, 6, z);
+      if (x >= 2 && x <= 4 && z >= 2 && z <= 3) lock(x, 7, z);
     }
-    lock(6, 5, 6); lock(6, 4, 6);
-    lock(0, 5, 5); lock(0, 4, 5);
-    for (let x = 0; x <= 6; x++) for (let y = -5 + Math.max(0, Math.abs(x - 3) - 1); y <= 5; y++) lock(x, y, -2);
-    for (let x = -1; x <= 7; x++) for (let y = -4 + Math.max(0, Math.abs(x - 3) - 2); y <= 5; y++) lock(x, y, -1);
-    for (const x of [-1, 7]) for (let z = 0; z <= 4; z++) for (let y = z <= 1 ? -3 : z - 4; y <= 5; y++) lock(x, y, z);
-    for (const x of [-2, 8]) for (let z = 0; z <= 3; z++) for (let y = z === 0 || z === 3 ? 2 : 0; y <= (z === 0 || z === 3 ? 4 : 5); y++) lock(x, y, z);
     return voxelGeometry(v, { unit: u, palette: [palette[P.skin], palette[P.hair], palette[P.hair], palette[P.hairDk]], origin: { x: -3.5 * u, y: 0, z: -3 * u } });
   };
   const hairFront = () => {
@@ -160,10 +147,8 @@
       }
       strip(pts, w, 0, 0, 0.11, c);
     };
-    fall(2.75, 2.9, 2.6, 3.12, 6.15, 0.2, 0.16, C);
-    fall(2.95, 2.72, 2.85, 3.0, 5.7, -0.1, 0.13, D);
-    fall(-2.55, 2.85, -2.7, 3.08, 6.05, 0.25, 0.15, C);
-    fall(-2.85, 2.68, -2.95, 2.95, 5.55, -0.05, 0.12, D);
+    fall(2.4, 3.05, 2.15, 3.2, 5.9, 3.7, 0.12, C);
+    fall(-2.2, 3.02, -2.05, 3.18, 5.85, 3.65, 0.11, D);
     return g;
   };
   const withFace = (k, wear) => {
@@ -181,7 +166,7 @@
   };
 
   const CU = 0.025;
-  const CP = ["#e8d2ae", "#d2b48a", "#b89068", "#5c4030", "#3e291c", "#ffffff", "#4eb6e8", "#0c0c0c", "#ffffff", "#e7a0b0", "#e4c8a0"];
+  const CP = ["#e8d2ae", "#d2b48a", "#b89068", "#5c4030", "#3e291c", "#ffffff", "#4eb6e8", "#0c0c0c", "#ffffff", "#e7a0b0", "#f6e6cc"];
   const C = { body: 0, shade: 1, warm: 2, seal: 3, sealDk: 4, white: 5, eye: 6, pupil: 7, glint: 8, nose: 9, mask: 10 };
   const catBody = () => {
     const v = makeVox();
@@ -265,13 +250,13 @@
     return node;
   };
   const RED = "#ab0a0b", CLOTH = "#f4f1ea", LEATHER = "#6b3e22", LACE = "#3a2416";
-  const rgb = BL.math.hexToRgb, RED_R = rgb(RED), LINE_R = rgb("#5c0708"), GOLD_R = rgb("#f0c24a");
+  const rgb = BL.math.hexToRgb, RED_R = rgb(RED), LINE_R = rgb("#6a090c"), GOLD_R = rgb("#e8c45a");
   const arc = (g, rings, a0, a1, n, inset, color, back) => {
-    const R = rings.map(([rx, rz, y]) => {
+    const R = rings.map(([rx, rz, y, dz]) => {
       const ring = [];
       for (let s = 0; s <= n; s++) {
         const a = a0 + (a1 - a0) * s / n;
-        ring.push(BL.models.pushVert(g, Math.cos(a) * (rx - inset), y, Math.sin(a) * (rz - inset)));
+        ring.push(BL.models.pushVert(g, Math.cos(a) * (rx - inset), y, Math.sin(a) * (rz - inset) + (dz || 0)));
       }
       return ring;
     });
@@ -282,72 +267,107 @@
     }
     return R;
   };
+  const mono = (g, x, y, z, s) => {
+    const H = BL.heroBody, w = s * 0.055;
+    const seg = (a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, ox = -dy / len * w, oy = dx / len * w;
+      H.poly(g, [[x + a[0] + ox, y + a[1] + oy, z], [x + a[0] - ox, y + a[1] - oy, z], [x + b[0] - ox, y + b[1] - oy, z], [x + b[0] + ox, y + b[1] + oy, z]], "#e8c45a", [0, 0, -1], 0.4);
+    };
+    const brace = (sg) => {
+      const c = sg * s * 0.42;
+      seg([c * 0.25, 0], [c, s * 0.22]);
+      seg([c, s * 0.22], [c * 1.15, s * 0.5]);
+      seg([c * 1.15, s * 0.5], [c, s * 0.78]);
+      seg([c, s * 0.78], [c * 0.25, s]);
+    };
+    brace(-1);
+    brace(1);
+    seg([-s * 0.28, s * 0.04], [0, s * 0.96]);
+    seg([s * 0.28, s * 0.04], [0, s * 0.96]);
+  };
   const cloakGeo = (k) => {
-    const H = BL.heroBody, g = geometry(), hem = -k.legH + 0.12, open = 1.02;
-    const a0 = Math.PI / 2 + open, a1 = Math.PI / 2 + Math.PI * 2 - open, n = 7;
-    const rings = [[0.36, 0.3, hem], [0.32, 0.26, hem * 0.35], [0.27, 0.21, 0.08], [0.22, 0.16, 0.28], [0.15, 0.12, 0.46]];
+    const g = geometry(), hem = -k.legH + 0.1, open = 0.62, n = 10;
+    const a0 = Math.PI / 2 + open, a1 = Math.PI / 2 + Math.PI * 2 - open;
+    const rings = [[0.34, 0.28, hem, 0], [0.32, 0.26, hem * 0.55, 0], [0.29, 0.23, 0.02, 0], [0.27, 0.21, 0.16, 0], [0.25, 0.19, 0.3, 0], [0.24, 0.18, 0.42, 0], [0.2, 0.15, 0.52, 0]];
     arc(g, rings, a0, a1, n, 0, RED_R, LINE_R);
-    arc(g, rings, a0, a1, n, 0.012, LINE_R, null);
-    const s = 0.011, gap = 0.1;
-    for (let row = 0; row < 4; row++) {
-      const y = hem + 0.05 + row * 0.09, shift = (row % 2) * gap * 0.5, zb = -0.2 - (0.4 - y) * 0.15;
-      for (let col = 0; col < 3; col++) {
-        const x = -gap + col * gap + shift;
-        if (row >= 2 && Math.abs(x) < 0.06) continue;
-        stamp("}Λ{", (c, r) => {
-          const px = x + c * s, py = y + (4 - r) * s;
-          H.poly(g, [[px, py, zb], [px + s * 0.75, py, zb], [px + s * 0.75, py + s * 0.75, zb], [px, py + s * 0.75, zb]], "#e6b325", [0, 0, -1], 0.35);
-        });
-        H.poly(g, [[x + 0.045, y + 0.028, zb], [x + 0.052, y + 0.035, zb], [x + 0.045, y + 0.042, zb], [x + 0.038, y + 0.035, zb]], "#f0c24a", [0, 0, -1], 0.5);
+    arc(g, rings, a0, a1, n, 0.014, LINE_R, null);
+    arc(g, [[0.26, 0.2, 0.4, 0], [0.23, 0.17, 0.52, 0]], Math.PI / 2 + 0.42, Math.PI / 2 + Math.PI * 2 - 0.42, n, 0, RED_R, LINE_R);
+    const span = (y) => 0.2 + Math.max(0, 0.42 - y) * 0.22;
+    for (let row = 0; row < 8; row++) {
+      const y = hem + 0.03 + row * 0.09, shift = (row % 2) * 0.05, zb = -0.17 - Math.max(0, 0.42 - y) * 0.28;
+      for (let col = -3; col <= 3; col++) {
+        const x = col * 0.09 + shift;
+        if (Math.abs(x) > span(y) - 0.04) continue;
+        if (y > 0.22 && y < 0.52 && Math.abs(x) < 0.1) continue;
+        mono(g, x, y, zb, 0.042);
+        BL.heroBody.poly(g, [[x + 0.048, y + 0.02, zb], [x + 0.056, y + 0.028, zb], [x + 0.048, y + 0.036, zb], [x + 0.04, y + 0.028, zb]], "#f0c24a", [0, 0, -1], 0.55);
       }
     }
-    const bx = (w, h, d, x, y, z) => BL.models.box({ w, h, d, color: "#f0c24a", emissive: 0.8, offset: { x, y, z } });
-    const coinAt = (x, y) => BL.models.moved(BL.models.lathe({ profile: [[0, -0.003], [0.012, -0.003], [0.012, 0.003], [0, 0.003]], segments: 6, color: "#f6d56a", emissive: 0.9 }), x, y, crestZ - 0.02);
-    const arrow = merge(bx(0.008, 0.08, 0.006, 0, 0.02, 0), bx(0.022, 0.016, 0.007, 0, -0.028, 0));
-    const crestZ = -0.34, ay = 0.38;
-    const one = merge(bx(0.008, 0.09, 0.006, 0, 0.02, crestZ), bx(0.024, 0.018, 0.008, 0, -0.03, crestZ));
+    const crestZ = -0.24, ay = 0.36;
+    const bx = (w, h, d, x, y, z) => BL.models.box({ w, h, d, color: "#f0c24a", emissive: 0.82, offset: { x, y, z } });
+    const coinAt = (x, y) => BL.models.moved(BL.models.lathe({ profile: [[0, -0.004], [0.016, -0.004], [0.016, 0.004], [0, 0.004]], segments: 8, color: "#f6d56a", emissive: 0.95 }), x, y, crestZ - 0.02);
+    const bolt = () => merge(bx(0.01, 0.1, 0.008, 0, 0.02, crestZ), bx(0.028, 0.02, 0.01, 0, -0.04, crestZ));
     return merge(g,
-      bx(0.16, 0.18, 0.01, 0, ay, crestZ),
-      BL.models.box({ w: 0.12, h: 0.14, d: 0.012, color: RED, offset: { y: ay, z: crestZ - 0.008 } }),
-      bx(0.14, 0.02, 0.014, 0, ay - 0.02, crestZ - 0.012),
-      coinAt(0, ay - 0.02), coinAt(-0.038, ay + 0.05), coinAt(0.038, ay + 0.05), coinAt(0, ay - 0.085),
-      BL.models.moved(one, 0, ay + 0.16, 0),
-      BL.models.moved(BL.models.turnedZ(merge(bx(0.008, 0.09, 0.006, 0, 0.02, crestZ), bx(0.024, 0.018, 0.008, 0, -0.03, crestZ)), 0.75), 0, ay + 0.14, 0),
-      BL.models.moved(BL.models.turnedZ(merge(bx(0.008, 0.09, 0.006, 0, 0.02, crestZ), bx(0.024, 0.018, 0.008, 0, -0.03, crestZ)), -0.75), 0, ay + 0.14, 0),
-      bx(0.08, 0.02, 0.01, 0, ay - 0.12, crestZ - 0.01));
+      bx(0.17, 0.2, 0.012, 0, ay, crestZ),
+      BL.models.box({ w: 0.13, h: 0.15, d: 0.014, color: RED, offset: { y: ay, z: crestZ - 0.01 } }),
+      bx(0.15, 0.022, 0.016, 0, ay - 0.01, crestZ - 0.016),
+      coinAt(0, ay - 0.01), coinAt(-0.04, ay + 0.05), coinAt(0.04, ay + 0.05), coinAt(0, ay - 0.08),
+      BL.models.moved(bolt(), 0, ay + 0.18, 0),
+      BL.models.moved(BL.models.turnedZ(bolt(), 0.7), 0, ay + 0.16, 0),
+      BL.models.moved(BL.models.turnedZ(bolt(), -0.7), 0, ay + 0.16, 0),
+      bx(0.1, 0.024, 0.01, 0, ay - 0.13, crestZ - 0.012));
   };
   const hoodGeo = () => {
-    const g = geometry(), open = 0.95, a0 = Math.PI / 2 + open, a1 = Math.PI / 2 + Math.PI * 2 - open;
-    const rings = [[0.22, 0.2, 0.02], [0.26, 0.24, 0.16], [0.24, 0.22, 0.34], [0.14, 0.13, 0.5], [0.04, 0.04, 0.58]];
-    arc(g, rings, a0, a1, 6, 0, RED_R, LINE_R);
-    arc(g, rings, a0, a1, 6, 0.02, LINE_R, null);
+    const g = geometry(), open = 0.72, a0 = Math.PI / 2 + open, a1 = Math.PI / 2 + Math.PI * 2 - open, n = 10;
+    const rings = [[0.2, 0.18, -0.02, 0.02], [0.22, 0.2, 0.08, 0.02], [0.23, 0.21, 0.2, 0], [0.21, 0.19, 0.34, -0.01], [0.14, 0.13, 0.46, -0.02], [0.05, 0.05, 0.56, -0.02]];
+    arc(g, rings, a0, a1, n, 0, RED_R, LINE_R);
+    arc(g, rings, a0, a1, n, 0.016, LINE_R, null);
+    for (let i = 0; i < 3; i++) mono(g, (i - 1) * 0.07, 0.22 - i * 0.06, -0.2, 0.03);
     return g;
   };
   const dragonGeo = () => {
-    const b = (w, h, d, x, y, z, color, emissive = 0) => BL.models.box({ w, h, d, color, emissive, offset: { x, y, z } });
-    const BLK = "#1a1a1c", BEL = "#c6a56a", GLD = "#f0c24a", MEM = "#4a2870";
-    const wing = (s) => BL.models.turnedZ(merge(
-      b(0.16, 0.012, 0.1, s * 0.1, 0.02, 0, MEM),
-      b(0.14, 0.01, 0.012, s * 0.1, 0.03, 0.03, BLK),
-      b(0.016, 0.016, 0.016, s * 0.18, 0.03, 0.04, GLD, 0.35)
-    ), s * -0.55);
-    return merge(
-      b(0.11, 0.08, 0.14, 0, 0, 0, BLK), b(0.08, 0.035, 0.1, 0, -0.025, 0.01, BEL),
-      b(0.1, 0.09, 0.09, 0, 0.045, 0.1, BLK),
-      b(0.028, 0.024, 0.012, -0.03, 0.055, 0.14, GLD, 0.7), b(0.028, 0.024, 0.012, 0.03, 0.055, 0.14, GLD, 0.7),
-      b(0.012, 0.016, 0.01, -0.03, 0.052, 0.148, "#120e08"), b(0.012, 0.016, 0.01, 0.03, 0.052, 0.148, "#120e08"),
-      b(0.014, 0.04, 0.014, -0.028, 0.11, 0.08, GLD, 0.4), b(0.014, 0.04, 0.014, 0.028, 0.11, 0.08, GLD, 0.4),
-      wing(-1), wing(1),
-      b(0.02, 0.035, 0.02, -0.04, -0.05, 0.04, BLK), b(0.02, 0.035, 0.02, 0.04, -0.05, 0.04, BLK),
-      b(0.02, 0.03, 0.02, -0.035, -0.045, -0.04, BLK), b(0.02, 0.03, 0.02, 0.035, -0.045, -0.04, BLK),
-      b(0.03, 0.03, 0.05, 0, 0.015, -0.1, BLK), b(0.024, 0.028, 0.04, 0.02, 0.04, -0.14, BLK),
-      b(0.045, 0.032, 0.012, 0.04, 0.05, -0.16, BLK),
-      b(0.012, 0.022, 0.012, 0, 0.055, -0.01, GLD, 0.3), b(0.012, 0.02, 0.012, 0, 0.05, 0.03, GLD, 0.3)
-    );
+    const M = BL.models, BLK = "#1a1a1c", GLD = "#f0c24a", MEM = "#4a2870";
+    const lathe = (profile, seg, color, e) => M.lathe({ profile, segments: seg, color, emissive: e || 0 });
+    const head = M.moved(lathe([[0, -0.05], [0.07, -0.01], [0.078, 0.05], [0.05, 0.11], [0, 0.14]], 10, BLK), 0, 0.08, 0.12);
+    const snout = M.moved(M.turnedX(lathe([[0, 0], [0.035, 0.02], [0.028, 0.1], [0.012, 0.16], [0, 0.18]], 8, BLK), -Math.PI / 2), 0, 0.06, 0.16);
+    const body = lathe([[0, -0.08], [0.07, -0.02], [0.08, 0.08], [0.05, 0.16], [0, 0.2]], 10, BLK);
+    const belly = M.moved(lathe([[0, -0.04], [0.045, 0], [0.04, 0.1], [0, 0.14]], 8, "#c6a56a"), 0, -0.03, 0.02);
+    const eye = (s) => M.moved(lathe([[0, -0.01], [0.022, -0.004], [0.022, 0.012], [0, 0.018]], 8, GLD, 0.75), s * 0.06, 0.1, 0.18);
+    const horn = (s) => M.moved(lathe([[0, 0], [0.012, 0.01], [0.008, 0.05], [0, 0.07]], 6, GLD, 0.4), s * 0.04, 0.18, 0.1);
+    const wing = (s) => {
+      const mesh = geometry(), N = 6, edge = [], bone = [], foot = [];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N;
+        edge.push(M.pushVert(mesh, s * (0.06 + Math.sin(t * Math.PI * 0.5) * 0.4), 0.12 + Math.sin(t * Math.PI) * 0.18, 0.02 - t * 0.08));
+        bone.push(M.pushVert(mesh, s * (0.05 + Math.sin(t * Math.PI * 0.5) * 0.36), 0.09 + Math.sin(t * Math.PI) * 0.12, 0.035 - t * 0.06));
+        foot.push(M.pushVert(mesh, s * (0.04 + t * 0.14), -0.04 + t * 0.03, 0.05));
+      }
+      for (let i = 0; i < N; i++) {
+        const q = [edge[i], edge[i + 1], foot[i + 1], foot[i]];
+        M.face(mesh, q, rgb(MEM));
+        M.face(mesh, q.slice().reverse(), rgb("#2a1848"));
+        const boneQ = [edge[i], bone[i], bone[i + 1], edge[i + 1]];
+        M.face(mesh, boneQ, rgb("#141416"));
+        M.face(mesh, boneQ.slice().reverse(), rgb("#141416"));
+      }
+      return mesh;
+    };
+    const tail = M.tube({
+      path: (t) => ({ x: Math.sin(t * 2.2) * 0.06, y: 0.04 + t * 0.08, z: -0.08 - t * 0.28 }),
+      radius: (t) => 0.035 * (1 - t * 0.65), rings: 8, segments: 6, colorFn: () => BLK
+    });
+    const spade = M.moved(M.lathe({ profile: [[0, -0.01], [0.05, 0], [0.01, 0.04], [0, 0.05]], segments: 4, color: BLK }), 0.05, 0.12, -0.36);
+    return merge(head, snout, body, belly, eye(-1), eye(1), horn(-1), horn(1), wing(-1), wing(1), tail, spade,
+      M.box({ w: 0.012, h: 0.04, d: 0.012, color: GLD, emissive: 0.3, offset: { y: 0.1, z: -0.02 } }),
+      M.box({ w: 0.012, h: 0.035, d: 0.012, color: GLD, emissive: 0.3, offset: { y: 0.09, z: 0.04 } }),
+      M.box({ w: 0.03, h: 0.04, d: 0.03, color: BLK, offset: { x: -0.05, y: -0.08, z: 0.05 } }),
+      M.box({ w: 0.03, h: 0.04, d: 0.03, color: BLK, offset: { x: 0.05, y: -0.08, z: 0.05 } }),
+      M.box({ w: 0.028, h: 0.035, d: 0.028, color: BLK, offset: { x: -0.045, y: -0.07, z: -0.04 } }),
+      M.box({ w: 0.028, h: 0.035, d: 0.028, color: BLK, offset: { x: 0.045, y: -0.07, z: -0.04 } }));
   };
   const flameGeo = () => merge(
-    BL.models.box({ w: 0.016, h: 0.028, d: 0.012, color: "#ff9a1a", emissive: 0.95, offset: { y: 0.014 } }),
-    BL.models.box({ w: 0.01, h: 0.02, d: 0.008, color: "#ffe08a", emissive: 1, offset: { y: 0.034 } })
+    BL.models.box({ w: 0.03, h: 0.05, d: 0.02, color: "#ff9a1a", emissive: 0.95, offset: { y: 0.025 } }),
+    BL.models.box({ w: 0.016, h: 0.04, d: 0.012, color: "#ffe08a", emissive: 1, offset: { y: 0.06 } })
   );
   BL.characters.add({
     handle: "SVRNSociety",
@@ -386,12 +406,12 @@
         H.slab(g, H.rect(-0.22, 0.22, 1.5, 1.85, 2.15, 0), F, 0.04, 1, "#e6b325", "#f4d56a", 0.45);
         H.slab(g, H.rect(-0.22, 0.22, 2.0, 2.35, 2.12, 0), F, 0.04, 1, "#e6b325", "#f4d56a", 0.45);
         const ribbon = (x0, y0, x1, y1) => {
-          const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len * 0.28, ny = dx / len * 0.28;
+          const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len * 0.95, ny = dx / len * 0.95;
           H.poly(g, [[x0 + nx, y0 + ny, 2.45], [x0 - nx, y0 - ny, 2.45], [x1 - nx, y1 - ny, 2.45], [x1 + nx, y1 + ny, 2.45]], LEATHER, F);
         };
-        ribbon(-1.5, 6.7, 1.15, 2.35);
-        ribbon(1.5, 6.7, -1.15, 2.35);
-        H.slab(g, H.rect(-0.22, 0.22, 4.15, 4.6, 2.5, 0.05), F, 0.04, 1, "#e6b325", "#f6d56a", 0.6);
+        ribbon(-1.85, 7.6, 1.4, 2.05);
+        ribbon(1.85, 7.6, -1.4, 2.05);
+        H.slab(g, H.rect(-0.32, 0.32, 4.35, 5.05, 2.55, 0.06), F, 0.05, 1, "#e6b325", "#f6d56a", 0.7);
         body.torso = merge(body.torso, H.scaled(g, u));
         const boot = () => {
           const b = geometry();
@@ -410,15 +430,15 @@
       },
       club: (k) => ({ default: swordGeometry(k.h), rest: { x: 0.95, z: 0 }, carry: { x: 0.95, z: 0 } }),
       hatNodes(k) {
-        BL.scene.addChild(k.parts.head, BL.scene.createNode({ position: { x: 0, y: 0.02, z: 0.02 }, scale: { x: 1.15, y: 1.15, z: 1.15 }, geometry: hoodGeo() }));
+        BL.scene.addChild(k.parts.head, BL.scene.createNode({ position: { x: 0, y: 0, z: 0.02 }, geometry: hoodGeo() }));
       },
       extras(k) {
         const { createNode, addChild } = BL.scene;
         k.parts.dog = toshi(k);
         addChild(k.root, k.parts.dog);
         addChild(k.root, createNode({ geometry: cloakGeo(k) }));
-        const dragon = createNode({ position: { x: 0.34, y: 0.82, z: 0.02 }, geometry: dragonGeo() });
-        const flame = createNode({ position: { x: 0, y: 0.045, z: 0.15 }, rotation: { x: -Math.PI / 2, y: 0, z: 0 }, geometry: flameGeo() });
+        const dragon = createNode({ position: { x: 0.78, y: 1.02, z: 0.06 }, geometry: dragonGeo() });
+        const flame = createNode({ position: { x: 0, y: 0.06, z: 0.34 }, rotation: { x: -Math.PI / 2, y: 0, z: 0 }, geometry: flameGeo() });
         addChild(dragon, flame);
         addChild(k.root, dragon);
         k.parts.torch = [flame];
