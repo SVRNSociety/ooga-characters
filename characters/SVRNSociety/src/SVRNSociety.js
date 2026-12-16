@@ -4,7 +4,7 @@
   const { makeVox, voxelGeometry, merge, geometry } = BL.models;
   const GOLD = "#d4a017", GOLD_HI = "#f4d56a", GOLD_DK = "#8a6910", GRIP = "#5a3a1a";
   const LASH = "#3a1c10", BROW = "#241008", PAINT = "#b42318";
-  const SKIN = "#e9b99a", WHITE = "#f6f3ee", IRIS = "#6f8a3c", PUPIL = "#1a120e";
+  const SKIN = "#e9b99a", WHITE = "#f6f3ee", IRIS = "#1fae5b", PUPIL = "#1a120e";
   const LIP = "#c45b66", LIP_DK = "#8d3a44", LIP_LT = "#e08a90", MOLE = "#2a160f";
   const GLYPH = {
     S: ["111", "100", "111", "001", "111"],
@@ -19,7 +19,10 @@
     Y: ["101", "101", "010", "010", "010"],
     "1": ["010", "110", "010", "010", "111"],
     "9": ["111", "101", "111", "001", "111"],
-    "3": ["111", "001", "011", "001", "111"]
+    "3": ["111", "001", "011", "001", "111"],
+    "}": ["110", "001", "001", "001", "110"],
+    "{": ["011", "100", "100", "100", "011"],
+    "Λ": ["010", "101", "101", "101", "101"]
   };
   const stamp = (word, put) => {
     let pen = 0;
@@ -55,12 +58,12 @@
       for (let i = 0; i <= 12; i++) {
         const t = i / 12, p = 0.67;
         const arch = t <= p ? Math.sin(t / p * Math.PI / 2) : Math.cos((t - p) / (1 - p) * Math.PI / 2);
-        const th = (t <= p ? 0.04 + 0.018 * arch : 0.05 * arch);
+        const th = (t <= p ? 0.018 + 0.006 * arch : 0.02 * arch);
         const y = 3.9 + 0.64 * arch, x = s * (0.46 + t * 2.28);
         top.push([x, y + th * 0.4, z]);
         bot.push([x, y - th * 0.6, z]);
       }
-      H.slab(g, top.concat(bot.reverse()), F, 0.04, 1, BROW, "#100804");
+      H.slab(g, top.concat(bot.reverse()), F, 0.022, 1, BROW, "#100804");
       H.slab(g, H.rect(s * 0.68, s * 2.58, 2.48, 3.84, z - 0.02, 0), F, 0.07, 1, SKIN);
       const lid = [], lidB = [];
       for (let i = 0; i <= 8; i++) {
@@ -76,7 +79,7 @@
         ], F, 0.045, 1, WHITE, "#e3ddd2");
         H.slab(g, [
           [s * 1.38, 3.26, z + 0.05], [s * 1.68, 3.4, z + 0.05], [s * 2.02, 3.26, z + 0.05], [s * 1.9, 3.02, z + 0.05], [s * 1.46, 3.0, z + 0.05]
-        ], F, 0.03, 1, IRIS, "#556e2e");
+        ], F, 0.03, 1, IRIS, "#146b38");
         H.slab(g, H.rect(s * 1.58, s * 1.8, 3.08, 3.3, z + 0.09, 0.03), F, 0.022, 1, PUPIL);
         H.slab(g, H.rect(s * 1.5, s * 1.6, 3.28, 3.38, z + 0.12, 0), F, 0.016, 1, "#ffffff");
       } else {
@@ -95,27 +98,11 @@
     H.slab(g, [[-0.8, 1.1, z + 0.01], [-0.42, 0.74, z + 0.01], [0, 0.64, z + 0.01], [0.42, 0.74, z + 0.01], [0.8, 1.1, z + 0.01], [0, 1.18, z + 0.01]], F, 0.05, 1, LIP, LIP_LT);
     H.slab(g, H.rect(-2.9, -2.48, 2.55, 2.98, z + 0.03, 0.05), F, 0.05, 1, "#120c09");
     H.slab(g, H.rect(-1.08, -0.96, 1.34, 1.46, z + 0.02, 0), F, 0.022, 1, MOLE);
+    H.slab(g, H.rect(-1.65, 1.65, 4.7, 4.84, 3.24, 0), F, 0.028, 1, "#e6b325", "#f6d56a", 0.4);
+    H.slab(g, H.rect(-0.18, 0.18, 4.62, 4.96, 3.28, 0.05), F, 0.04, 1, "#fff4c8", "#fff4c8", 0.95);
     return g;
   };
 
-  const chestMark = () => {
-    const H = BL.heroBody, g = geometry(), F = H.FRONT;
-    const cx = 0, cy = 4.62, cz = 1.98, s = 0.7, INK = "#f7f5f2";
-    const put = (pts) => H.slab(g, pts.map(([x, y]) => [cx + x * s, cy + y * s, cz]), F, 0.05, 1, INK);
-    const brace = (x0, dir) => {
-      put([[x0 + dir * -0.22, 0.52], [x0 + dir * -0.04, 0.7], [x0 + dir * 0.14, 0.7], [x0 + dir * 0.08, 0.42]]);
-      put([[x0 + dir * -0.22, 0.56], [x0 + dir * 0.08, 0.46], [x0 + dir * 0.02, 0.06], [x0 + dir * -0.22, 0.06]]);
-      put([[x0 + dir * 0.0, 0.22], [x0 + dir * 0.36, 0], [x0 + dir * 0.0, -0.22]]);
-      put([[x0 + dir * -0.22, 0.18], [x0 + dir * 0.08, 0.18], [x0 + dir * 0.08, -0.18], [x0 + dir * -0.22, -0.18]]);
-      put([[x0 + dir * -0.22, -0.06], [x0 + dir * 0.02, -0.06], [x0 + dir * 0.08, -0.46], [x0 + dir * -0.22, -0.56]]);
-      put([[x0 + dir * -0.22, -0.52], [x0 + dir * 0.08, -0.42], [x0 + dir * 0.14, -0.7], [x0 + dir * -0.04, -0.7]]);
-    };
-    brace(-1.08, -1);
-    put([[-0.42, -0.7], [-0.16, -0.7], [0.05, 0.7], [-0.15, 0.7]]);
-    put([[0.42, -0.7], [0.16, -0.7], [-0.05, 0.7], [0.15, 0.7]]);
-    brace(1.08, 1);
-    return g;
-  };
   const hairVox = (u, palette, P) => {
     const v = makeVox();
     const grain = (x, y, z) => ((Math.imul(x + 3, 73856093) ^ Math.imul(y + 5, 19349663) ^ Math.imul(z + 7, 83492791)) >>> 0) % 100;
@@ -194,8 +181,8 @@
   };
 
   const CU = 0.025;
-  const CP = ["#e8d2ae", "#d2b48a", "#b89068", "#5c4030", "#3e291c", "#ffffff", "#4eb6e8", "#0c0c0c", "#ffffff", "#e7a0b0"];
-  const C = { body: 0, shade: 1, warm: 2, seal: 3, sealDk: 4, white: 5, eye: 6, pupil: 7, glint: 8, nose: 9 };
+  const CP = ["#e8d2ae", "#d2b48a", "#b89068", "#5c4030", "#3e291c", "#ffffff", "#4eb6e8", "#0c0c0c", "#ffffff", "#e7a0b0", "#e4c8a0"];
+  const C = { body: 0, shade: 1, warm: 2, seal: 3, sealDk: 4, white: 5, eye: 6, pupil: 7, glint: 8, nose: 9, mask: 10 };
   const catBody = () => {
     const v = makeVox();
     v.fill(-4, 3, 11, 16, -7, 5, C.body);
@@ -221,8 +208,8 @@
     v.fill(-2, 1, 15, 17, 3, 6, C.body);
     v.fill(-3, 2, 16, 20, 5, 9, C.body);
     v.fill(-2, 1, 19, 21, 6, 9, C.warm);
-    v.fill(-3, 2, 17, 21, 10, 12, C.seal);
-    v.fill(-2, 1, 16, 18, 12, 13, C.seal);
+    v.fill(-3, 2, 17, 21, 10, 12, C.mask);
+    v.fill(-2, 1, 16, 18, 12, 13, C.mask);
     v.fill(-1, 0, 15, 16, 12, 14, C.white);
     v.fill(-1, 0, 18, 18, 14, 14, C.nose);
     v.set(-3, 20, 12, C.glint); v.set(-2, 20, 12, C.eye);
@@ -277,69 +264,164 @@
     node.packAt = { y: 17 * CU, z: -1 * CU, scale: 0.55 };
     return node;
   };
-  const TANK = "#ab0a0b", TANK_DK = "#7c0708", SHORTS = "#f4f4f2", BAND = "#d4d0c8";
-  const CANVAS = "#f3f3f1", SOLE_W = "#f7f7f5", STRIPE = "#2a2a2e", LACE = "#1a1a1c", CAP = "#fbfbfb";
+  const RED = "#ab0a0b", CLOTH = "#f4f1ea", LEATHER = "#6b3e22", LACE = "#3a2416";
+  const rgb = BL.math.hexToRgb, RED_R = rgb(RED), LINE_R = rgb("#5c0708"), GOLD_R = rgb("#f0c24a");
+  const arc = (g, rings, a0, a1, n, inset, color, back) => {
+    const R = rings.map(([rx, rz, y]) => {
+      const ring = [];
+      for (let s = 0; s <= n; s++) {
+        const a = a0 + (a1 - a0) * s / n;
+        ring.push(BL.models.pushVert(g, Math.cos(a) * (rx - inset), y, Math.sin(a) * (rz - inset)));
+      }
+      return ring;
+    });
+    for (let p = 0; p < R.length - 1; p++) for (let s = 0; s < n; s++) {
+      const q = [R[p][s], R[p][s + 1], R[p + 1][s + 1], R[p + 1][s]];
+      BL.models.face(g, q, color);
+      if (back) BL.models.face(g, q.slice().reverse(), back);
+    }
+    return R;
+  };
+  const cloakGeo = (k) => {
+    const H = BL.heroBody, g = geometry(), hem = -k.legH + 0.12, open = 1.02;
+    const a0 = Math.PI / 2 + open, a1 = Math.PI / 2 + Math.PI * 2 - open, n = 7;
+    const rings = [[0.36, 0.3, hem], [0.32, 0.26, hem * 0.35], [0.27, 0.21, 0.08], [0.22, 0.16, 0.28], [0.15, 0.12, 0.46]];
+    arc(g, rings, a0, a1, n, 0, RED_R, LINE_R);
+    arc(g, rings, a0, a1, n, 0.012, LINE_R, null);
+    const s = 0.011, gap = 0.1;
+    for (let row = 0; row < 4; row++) {
+      const y = hem + 0.05 + row * 0.09, shift = (row % 2) * gap * 0.5, zb = -0.2 - (0.4 - y) * 0.15;
+      for (let col = 0; col < 3; col++) {
+        const x = -gap + col * gap + shift;
+        if (row >= 2 && Math.abs(x) < 0.06) continue;
+        stamp("}Λ{", (c, r) => {
+          const px = x + c * s, py = y + (4 - r) * s;
+          H.poly(g, [[px, py, zb], [px + s * 0.75, py, zb], [px + s * 0.75, py + s * 0.75, zb], [px, py + s * 0.75, zb]], "#e6b325", [0, 0, -1], 0.35);
+        });
+        H.poly(g, [[x + 0.045, y + 0.028, zb], [x + 0.052, y + 0.035, zb], [x + 0.045, y + 0.042, zb], [x + 0.038, y + 0.035, zb]], "#f0c24a", [0, 0, -1], 0.5);
+      }
+    }
+    const bx = (w, h, d, x, y, z) => BL.models.box({ w, h, d, color: "#f0c24a", emissive: 0.8, offset: { x, y, z } });
+    const coinAt = (x, y) => BL.models.moved(BL.models.lathe({ profile: [[0, -0.003], [0.012, -0.003], [0.012, 0.003], [0, 0.003]], segments: 6, color: "#f6d56a", emissive: 0.9 }), x, y, crestZ - 0.02);
+    const arrow = merge(bx(0.008, 0.08, 0.006, 0, 0.02, 0), bx(0.022, 0.016, 0.007, 0, -0.028, 0));
+    const crestZ = -0.34, ay = 0.38;
+    const one = merge(bx(0.008, 0.09, 0.006, 0, 0.02, crestZ), bx(0.024, 0.018, 0.008, 0, -0.03, crestZ));
+    return merge(g,
+      bx(0.16, 0.18, 0.01, 0, ay, crestZ),
+      BL.models.box({ w: 0.12, h: 0.14, d: 0.012, color: RED, offset: { y: ay, z: crestZ - 0.008 } }),
+      bx(0.14, 0.02, 0.014, 0, ay - 0.02, crestZ - 0.012),
+      coinAt(0, ay - 0.02), coinAt(-0.038, ay + 0.05), coinAt(0.038, ay + 0.05), coinAt(0, ay - 0.085),
+      BL.models.moved(one, 0, ay + 0.16, 0),
+      BL.models.moved(BL.models.turnedZ(merge(bx(0.008, 0.09, 0.006, 0, 0.02, crestZ), bx(0.024, 0.018, 0.008, 0, -0.03, crestZ)), 0.75), 0, ay + 0.14, 0),
+      BL.models.moved(BL.models.turnedZ(merge(bx(0.008, 0.09, 0.006, 0, 0.02, crestZ), bx(0.024, 0.018, 0.008, 0, -0.03, crestZ)), -0.75), 0, ay + 0.14, 0),
+      bx(0.08, 0.02, 0.01, 0, ay - 0.12, crestZ - 0.01));
+  };
+  const hoodGeo = () => {
+    const g = geometry(), open = 0.95, a0 = Math.PI / 2 + open, a1 = Math.PI / 2 + Math.PI * 2 - open;
+    const rings = [[0.22, 0.2, 0.02], [0.26, 0.24, 0.16], [0.24, 0.22, 0.34], [0.14, 0.13, 0.5], [0.04, 0.04, 0.58]];
+    arc(g, rings, a0, a1, 6, 0, RED_R, LINE_R);
+    arc(g, rings, a0, a1, 6, 0.02, LINE_R, null);
+    return g;
+  };
+  const dragonGeo = () => {
+    const b = (w, h, d, x, y, z, color, emissive = 0) => BL.models.box({ w, h, d, color, emissive, offset: { x, y, z } });
+    const BLK = "#1a1a1c", BEL = "#c6a56a", GLD = "#f0c24a", MEM = "#4a2870";
+    const wing = (s) => BL.models.turnedZ(merge(
+      b(0.16, 0.012, 0.1, s * 0.1, 0.02, 0, MEM),
+      b(0.14, 0.01, 0.012, s * 0.1, 0.03, 0.03, BLK),
+      b(0.016, 0.016, 0.016, s * 0.18, 0.03, 0.04, GLD, 0.35)
+    ), s * -0.55);
+    return merge(
+      b(0.11, 0.08, 0.14, 0, 0, 0, BLK), b(0.08, 0.035, 0.1, 0, -0.025, 0.01, BEL),
+      b(0.1, 0.09, 0.09, 0, 0.045, 0.1, BLK),
+      b(0.028, 0.024, 0.012, -0.03, 0.055, 0.14, GLD, 0.7), b(0.028, 0.024, 0.012, 0.03, 0.055, 0.14, GLD, 0.7),
+      b(0.012, 0.016, 0.01, -0.03, 0.052, 0.148, "#120e08"), b(0.012, 0.016, 0.01, 0.03, 0.052, 0.148, "#120e08"),
+      b(0.014, 0.04, 0.014, -0.028, 0.11, 0.08, GLD, 0.4), b(0.014, 0.04, 0.014, 0.028, 0.11, 0.08, GLD, 0.4),
+      wing(-1), wing(1),
+      b(0.02, 0.035, 0.02, -0.04, -0.05, 0.04, BLK), b(0.02, 0.035, 0.02, 0.04, -0.05, 0.04, BLK),
+      b(0.02, 0.03, 0.02, -0.035, -0.045, -0.04, BLK), b(0.02, 0.03, 0.02, 0.035, -0.045, -0.04, BLK),
+      b(0.03, 0.03, 0.05, 0, 0.015, -0.1, BLK), b(0.024, 0.028, 0.04, 0.02, 0.04, -0.14, BLK),
+      b(0.045, 0.032, 0.012, 0.04, 0.05, -0.16, BLK),
+      b(0.012, 0.022, 0.012, 0, 0.055, -0.01, GLD, 0.3), b(0.012, 0.02, 0.012, 0, 0.05, 0.03, GLD, 0.3)
+    );
+  };
+  const flameGeo = () => merge(
+    BL.models.box({ w: 0.016, h: 0.028, d: 0.012, color: "#ff9a1a", emissive: 0.95, offset: { y: 0.014 } }),
+    BL.models.box({ w: 0.01, h: 0.02, d: 0.008, color: "#ffe08a", emissive: 1, offset: { y: 0.034 } })
+  );
   BL.characters.add({
     handle: "SVRNSociety",
     display: "Humble Warrior",
     joined: 1795200111,
     lastCommit: 1795200111,
-    look: { build: "slim", skin: "#e9b99a", hair: "#7b3a1d", eyeColor: "#6f8a3c", face: "nose", height: 1.0, noBrow: true, wideEyes: true, noFlaps: true },
+    look: { build: "slim", skin: "#e9b99a", hair: "#7b3a1d", eyeColor: "#1fae5b", face: "nose", height: 1.0, noBrow: true, wideEyes: true, noFlaps: true },
     voice: { poke: "You are loved.", idle: ["Stay humble, stack sats.", "SVRN under God, not man."] },
     dress: {
       torso(k, v) {
-        const red = k.color(TANK), edge = k.color(TANK_DK), white = k.color(SHORTS), band = k.color(BAND), skin = k.P.skin;
+        const white = k.color(CLOTH), skin = k.P.skin;
         v.fill(0, 8, 0, 3, 0, 5, white);
-        v.fill(2, 6, 3, 3, 4, 5, band);
-        v.fill(0, 8, 4, 7, 0, 5, red);
-        v.fill(2, 6, 7, 7, 3, 5, skin);
-        v.fill(3, 5, 6, 6, 4, 5, skin);
-        v.set(1, 7, 5, edge); v.set(7, 7, 5, edge);
-        v.set(2, 6, 5, edge); v.set(6, 6, 5, edge);
+        v.fill(1, 7, 4, 7, 1, 4, white);
+        v.fill(2, 6, 7, 7, 4, 5, skin);
       },
       gear(k) {
-        const u = k.u, white = k.color(SHORTS);
+        const u = k.u, hide = k.color(LEATHER), white = k.color(CLOTH);
         const arm = makeVox();
-        arm.fill(0, 2, 2, 7, 0, 2, k.skinJ);
+        arm.fill(0, 2, 5, 10, 0, 2, k.skinJ);
+        arm.fill(0, 2, 2, 4, 0, 2, hide);
         arm.fill(-1, 3, 0, 1, -1, 3, k.skinJ);
         k.parts.armR.geometry = k.parts.armL.geometry = k.vg(arm, { x: -1.5 * u, y: -11 * u, z: -1.5 * u });
         const leg = () => {
           const v = makeVox();
           v.fill(0, 3, 4, 4, 0, 3, white);
-          v.fill(0, 3, 2, 3, 0, 3, k.skinJ);
-          v.fill(0, 3, 0, 1, 0, 5, k.skinJ);
+          v.fill(0, 3, 0, 3, 0, 5, k.skinJ);
           return v;
         };
         k.parts.legR.geometry = k.vg(leg(), { x: -2 * u, y: -5 * u, z: -2.5 * u });
         k.parts.legL.geometry = k.vg(leg(), { x: -2 * u, y: -5 * u, z: -2.5 * u });
       },
       model(k, wear) {
-        const { H, body, u } = withFace(k, wear), F = H.FRONT;
-        body.torso = merge(body.torso, H.scaled(chestMark(), u));
-        const shoe = (inner) => {
-          const g = geometry();
-          H.loft(g, [[-7, 1.38, 2.35, 0.32, 0, 0.58], [-6.68, 1.32, 2.28, 0.3, 0, 0.58]], SOLE_W);
-          H.loft(g, [[-6.68, 1.26, 2.18, 0.28, 0, 0.55], [-6.56, 1.22, 2.12, 0.26, 0, 0.52]], STRIPE, [false, false]);
-          H.loft(g, [[-6.54, 1.2, 2.12, 0.28, 0, 0.52], [-5.85, 1.08, 1.55, 0.26, 0, 0.12], [-5.05, 0.96, 1.12, 0.24, 0, -0.06], [-4.48, 0.98, 1.08, 0.22, 0, -0.04]], CANVAS, [false, false]);
-          H.loft(g, [[-6.56, 1.02, 0.48, 0.2, 0, 2.28], [-6.02, 0.92, 0.38, 0.16, 0, 2.22]], CAP);
-          for (let i = 0; i < 4; i++) {
-            const y = -6.22 + i * 0.32;
-            H.slab(g, H.rect(-0.1, 0.1, y, y + 0.07, 1.62, 0), F, 0.035, 1, LACE);
-            H.slab(g, H.rect(-0.32, -0.2, y - 0.02, y + 0.1, 1.52, 0), F, 0.03, 1, LACE);
-            H.slab(g, H.rect(0.2, 0.32, y - 0.02, y + 0.1, 1.52, 0), F, 0.03, 1, LACE);
-          }
-          const px = inner * 1.02;
-          H.slab(g, [[px, -4.78, -0.12], [px, -4.62, 0.08], [px, -4.78, 0.28], [px, -5.05, 0.28], [px, -5.2, 0.08], [px, -5.05, -0.12]], [inner, 0, 0], 0.045, 0.82, "#e7e2d8", "#c9c4ba");
-          return H.scaled(g, u);
+        const { H, body, u } = withFace(k, wear), F = H.FRONT, g = geometry();
+        H.loft(g, [[1.55, 3.05, 2.05, 0.45], [1.78, 3.08, 2.08, 0.45]], LEATHER);
+        H.loft(g, [[2.05, 3.02, 2.02, 0.42], [2.28, 3.05, 2.05, 0.42]], LEATHER);
+        H.slab(g, H.rect(-0.22, 0.22, 1.5, 1.85, 2.15, 0), F, 0.04, 1, "#e6b325", "#f4d56a", 0.45);
+        H.slab(g, H.rect(-0.22, 0.22, 2.0, 2.35, 2.12, 0), F, 0.04, 1, "#e6b325", "#f4d56a", 0.45);
+        const ribbon = (x0, y0, x1, y1) => {
+          const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len * 0.28, ny = dx / len * 0.28;
+          H.poly(g, [[x0 + nx, y0 + ny, 2.45], [x0 - nx, y0 - ny, 2.45], [x1 - nx, y1 - ny, 2.45], [x1 + nx, y1 + ny, 2.45]], LEATHER, F);
         };
-        body.leg = merge(body.leg, shoe(1));
-        body.legL = merge(body.legL, shoe(-1));
+        ribbon(-1.5, 6.7, 1.15, 2.35);
+        ribbon(1.5, 6.7, -1.15, 2.35);
+        H.slab(g, H.rect(-0.22, 0.22, 4.15, 4.6, 2.5, 0.05), F, 0.04, 1, "#e6b325", "#f6d56a", 0.6);
+        body.torso = merge(body.torso, H.scaled(g, u));
+        const boot = () => {
+          const b = geometry();
+          H.loft(b, [[-7, 1.5, 2.55, 0.32, 0, 0.55], [-6.5, 1.35, 2.2, 0.28, 0, 0.4]], "#3a2418");
+          H.loft(b, [[-6.45, 1.28, 2.0, 0.3, 0, 0.35], [-5.1, 1.18, 1.3, 0.28, 0, 0.05], [-3.9, 1.22, 1.22, 0.28], [-2.85, 1.32, 1.28, 0.3]], LEATHER, [false, false]);
+          for (let i = 0; i < 5; i++) {
+            const y = -6.15 + i * 0.55;
+            H.slab(b, H.rect(-0.07, 0.07, y, y + 0.05, 1.55, 0), F, 0.02, 1, LACE);
+          }
+          return H.scaled(b, u);
+        };
+        const worn = boot();
+        body.leg = merge(body.leg, worn);
+        body.legL = merge(body.legL, worn);
         return body;
       },
       club: (k) => ({ default: swordGeometry(k.h), rest: { x: 0.95, z: 0 }, carry: { x: 0.95, z: 0 } }),
+      hatNodes(k) {
+        BL.scene.addChild(k.parts.head, BL.scene.createNode({ position: { x: 0, y: 0.02, z: 0.02 }, scale: { x: 1.15, y: 1.15, z: 1.15 }, geometry: hoodGeo() }));
+      },
       extras(k) {
+        const { createNode, addChild } = BL.scene;
         k.parts.dog = toshi(k);
-        BL.scene.addChild(k.root, k.parts.dog);
+        addChild(k.root, k.parts.dog);
+        addChild(k.root, createNode({ geometry: cloakGeo(k) }));
+        const dragon = createNode({ position: { x: 0.34, y: 0.82, z: 0.02 }, geometry: dragonGeo() });
+        const flame = createNode({ position: { x: 0, y: 0.045, z: 0.15 }, rotation: { x: -Math.PI / 2, y: 0, z: 0 }, geometry: flameGeo() });
+        addChild(dragon, flame);
+        addChild(k.root, dragon);
+        k.parts.torch = [flame];
       }
     }
   });
