@@ -53,39 +53,35 @@
   const facePaint = (shut) => {
     const H = BL.heroBody, g = geometry(), z = 3.2, F = H.FRONT;
     for (const side of [-1, 1]) {
-      const s = side;
+      const s = side, bx = (x) => s * (1.36 + (x - 1.67) * 1.45), by = (y) => 3.19 + (y - 3.19) * 1.45;
       const top = [], bot = [];
       for (let i = 0; i <= 12; i++) {
         const t = i / 12, p = 0.67;
         const arch = t <= p ? Math.sin(t / p * Math.PI / 2) : Math.cos((t - p) / (1 - p) * Math.PI / 2);
         const th = 0.0028 + 0.0008 * arch;
-        const y = 4.7 + 0.62 * arch, x = s * (1.05 + t * 1.2);
+        const y = 4.78 + 0.62 * arch, x = bx(1.05 + t * 1.2);
         top.push([x, y + th * 0.35, z]);
         bot.push([x, y - th * 0.65, z]);
       }
       H.slab(g, top.concat(bot.reverse()), F, 0.005, 1, BROW, "#4a2814");
-      H.slab(g, H.rect(s * 0.68, s * 2.58, 2.48, 3.84, z - 0.02, 0), F, 0.07, 1, SKIN);
+      H.slab(g, H.rect(bx(0.5), bx(2.6), 2.4, 3.98, z - 0.02, 0), F, 0.07, 1, SKIN);
       const lid = [], lidB = [];
       for (let i = 0; i <= 8; i++) {
-        const t = i / 8, x = s * (0.96 + t * 1.52);
-        const y = 3.16 + Math.sin(t * Math.PI) * 0.36 + (t > 0.78 ? (t - 0.78) * 0.55 : 0);
-        const th = 0.032 * (1 - t * 0.45);
+        const t = i / 8, x = bx(0.96 + t * 1.52);
+        const y = by(3.16 + Math.sin(t * Math.PI) * 0.36 + (t > 0.78 ? (t - 0.78) * 0.55 : 0));
+        const th = 0.034 * (1 - t * 0.45);
         lid.push([x, y + th, z + 0.1]);
         lidB.push([x, y - th * 0.25, z + 0.1]);
       }
       if (!shut) {
-        H.slab(g, [
-          [s * 0.92, 3.14, z], [s * 1.32, 3.48, z], [s * 1.92, 3.52, z], [s * 2.42, 3.16, z], [s * 1.88, 2.9, z], [s * 1.26, 2.86, z]
-        ], F, 0.045, 1, WHITE, "#e3ddd2");
-        H.slab(g, [
-          [s * 1.38, 3.26, z + 0.05], [s * 1.68, 3.4, z + 0.05], [s * 2.02, 3.26, z + 0.05], [s * 1.9, 3.02, z + 0.05], [s * 1.46, 3.0, z + 0.05]
-        ], F, 0.03, 1, IRIS, "#146b38");
-        H.slab(g, H.rect(s * 1.58, s * 1.8, 3.08, 3.3, z + 0.09, 0.03), F, 0.022, 1, PUPIL);
-        H.slab(g, H.rect(s * 1.5, s * 1.6, 3.28, 3.38, z + 0.12, 0), F, 0.016, 1, "#ffffff");
+        H.slab(g, [[0.92, 3.14], [1.32, 3.48], [1.92, 3.52], [2.42, 3.16], [1.88, 2.9], [1.26, 2.86]].map(([x, y]) => [bx(x), by(y), z]), F, 0.055, 1, WHITE, "#e3ddd2");
+        H.slab(g, [[1.38, 3.26], [1.68, 3.4], [2.02, 3.26], [1.9, 3.02], [1.46, 3.0]].map(([x, y]) => [bx(x), by(y), z + 0.05]), F, 0.04, 1, IRIS, "#146b38");
+        H.slab(g, H.rect(bx(1.58), bx(1.8), by(3.08), by(3.3), z + 0.09, 0.03), F, 0.028, 1, PUPIL);
+        H.slab(g, H.rect(bx(1.5), bx(1.6), by(3.28), by(3.38), z + 0.12, 0), F, 0.02, 1, "#ffffff");
       } else {
-        H.slab(g, [[s * 0.96, 3.16, z], [s * 2.36, 3.2, z], [s * 2.36, 3.08, z], [s * 0.96, 3.06, z]], F, 0.03, 1, LASH);
+        H.slab(g, [[0.96, 3.16], [2.36, 3.2], [2.36, 3.08], [0.96, 3.06]].map(([x, y]) => [bx(x), by(y), z]), F, 0.03, 1, LASH);
       }
-      H.slab(g, lid.concat(lidB.reverse()), F, 0.025, 1, LASH);
+      H.slab(g, lid.concat(lidB.reverse()), F, 0.03, 1, LASH);
     }
     H.slab(g, H.rect(-1.05, 1.05, 0.62, 1.55, z - 0.04, 0.06), F, 0.06, 1, SKIN);
     H.slab(g, [[0, 1.24, z], [-0.24, 1.44, z], [-0.58, 1.3, z], [-0.86, 1.12, z], [-0.32, 1.06, z]], F, 0.045, 1, LIP, LIP_DK);
