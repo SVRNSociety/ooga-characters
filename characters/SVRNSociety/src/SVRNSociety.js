@@ -3,7 +3,7 @@
   const BL = window.BL;
   const { makeVox, voxelGeometry, merge, geometry } = BL.models;
   const GOLD = "#d4a017", GOLD_HI = "#f4d56a", GOLD_DK = "#8a6910", GRIP = "#5a3a1a";
-  const LASH = "#3a1c10", BROW = "#241008";
+  const LASH = "#3a1c10", BROW = "#8a4e28";
   const SKIN = "#e9b99a", WHITE = "#f6f3ee", IRIS = "#1fae5b", PUPIL = "#1a120e";
   const LIP = "#c45b66", LIP_DK = "#8d3a44", LIP_LT = "#e08a90", MOLE = "#2a160f";
   const GLYPH = {
@@ -58,12 +58,12 @@
       for (let i = 0; i <= 12; i++) {
         const t = i / 12, p = 0.67;
         const arch = t <= p ? Math.sin(t / p * Math.PI / 2) : Math.cos((t - p) / (1 - p) * Math.PI / 2);
-        const th = (t <= p ? 0.004 + 0.0015 * arch : 0.005 * arch);
-        const y = 4.28 + 0.48 * arch, x = s * (0.72 + t * 1.62);
-        top.push([x, y + th * 0.4, z]);
-        bot.push([x, y - th * 0.6, z]);
+        const th = 0.0028 + 0.0008 * arch;
+        const y = 4.7 + 0.62 * arch, x = s * (1.05 + t * 1.2);
+        top.push([x, y + th * 0.35, z]);
+        bot.push([x, y - th * 0.65, z]);
       }
-      H.slab(g, top.concat(bot.reverse()), F, 0.007, 1, BROW, "#100804");
+      H.slab(g, top.concat(bot.reverse()), F, 0.005, 1, BROW, "#4a2814");
       H.slab(g, H.rect(s * 0.68, s * 2.58, 2.48, 3.84, z - 0.02, 0), F, 0.07, 1, SKIN);
       const lid = [], lidB = [];
       for (let i = 0; i <= 8; i++) {
@@ -93,48 +93,34 @@
     H.slab(g, [[-0.8, 1.1, z + 0.01], [-0.42, 0.74, z + 0.01], [0, 0.64, z + 0.01], [0.42, 0.74, z + 0.01], [0.8, 1.1, z + 0.01], [0, 1.18, z + 0.01]], F, 0.05, 1, LIP, LIP_LT);
     H.slab(g, H.rect(-2.9, -2.48, 2.55, 2.98, z + 0.03, 0.05), F, 0.05, 1, "#120c09");
     H.slab(g, H.rect(-1.08, -0.96, 1.34, 1.46, z + 0.02, 0), F, 0.022, 1, MOLE);
-    H.slab(g, H.rect(-1.85, 1.85, 4.68, 4.88, 3.24, 0.04), F, 0.022, 0.92, "#e6b325", "#f6d56a", 0.65);
-    H.slab(g, [[0, 4.55, 3.3], [0.14, 4.78, 3.36], [0, 5.02, 3.3], [-0.14, 4.78, 3.36]], F, 0.04, 0.8, "#fff8dc", "#fff8dc", 1);
     return g;
   };
 
-  const hairVox = (u, palette, P) => {
-    const v = makeVox();
-    const grain = (x, y, z) => ((Math.imul(x + 3, 73856093) ^ Math.imul(y + 5, 19349663) ^ Math.imul(z + 7, 83492791)) >>> 0) % 100;
-    const lock = (x, y, z) => v.set(x, y, z, grain(x, y, z) < 16 ? 3 : 2);
-    for (let x = 1; x <= 5; x++) for (let z = 1; z <= 4; z++) {
-      lock(x, 6, z);
-      if (x >= 2 && x <= 4 && z >= 2 && z <= 3) lock(x, 7, z);
-    }
-    return voxelGeometry(v, { unit: u, palette: [palette[P.skin], palette[P.hair], palette[P.hair], palette[P.hairDk]], origin: { x: -3.5 * u, y: 0, z: -3 * u } });
-  };
   const hairFront = () => {
-    const H = BL.heroBody, g = geometry(), C = "#7b3a1d", D = "#5e2c16", F = H.FRONT;
-    const strip = (pts, dx, dy, dz, deep, c) => {
-      const a = [], b = [];
-      for (const p of pts) { a.push([p[0] + dx, p[1] + dy, p[2] + dz]); b.push([p[0] - dx, p[1] - dy, p[2] - dz]); }
-      H.slab(g, a.concat(b.reverse()), F, deep, 1, c, D);
-    };
-    const fall = (x0, z0, x1, z1, y0, y1, w, c) => {
-      const pts = [];
-      for (let i = 0; i <= 9; i++) {
-        const t = i / 9;
-        pts.push([
-          x0 + (x1 - x0) * t + 0.16 * Math.sin(t * Math.PI * 1.35),
-          y0 + (y1 - y0) * t,
-          z0 + (z1 - z0) * t + 0.1 * Math.sin(t * Math.PI * 1.1)
-        ]);
+    const H = BL.heroBody, g = geometry(), C = "#7b3a1d", D = "#5e2c16";
+    const sheet = (n, m, at, color, nrm) => {
+      const rows = [];
+      for (let i = 0; i <= n; i++) {
+        const row = [];
+        for (let s = 0; s <= m; s++) row.push(at(i / n, s / m));
+        rows.push(row);
       }
-      strip(pts, w, 0, 0, 0.11, c);
+      const back = [-nrm[0], -nrm[1], -nrm[2]];
+      for (let p = 0; p < n; p++) for (let s = 0; s < m; s++) {
+        const q = [rows[p][s], rows[p][s + 1], rows[p + 1][s + 1], rows[p + 1][s]];
+        H.poly(g, q, color, nrm);
+        H.poly(g, q.slice().reverse(), D, back);
+      }
     };
-    fall(2.35, 3.15, 2.55, 3.35, 5.7, 2.15, 0.16, C);
-    fall(2.7, 2.95, 2.85, 3.2, 5.2, 2.4, 0.13, D);
-    fall(-2.35, 3.12, -2.55, 3.32, 5.65, 2.1, 0.16, C);
-    fall(-2.7, 2.92, -2.85, 3.18, 5.15, 2.35, 0.13, D);
-    fall(2.85, 2.55, 3.15, 3.05, 4.4, -4.6, 0.22, C);
-    fall(3.2, 2.25, 3.35, 2.75, 3.6, -5.4, 0.16, D);
-    fall(-2.8, 2.5, -3.1, 3.0, 4.3, -4.4, 0.2, C);
-    fall(-3.15, 2.2, -3.3, 2.7, 3.5, -5.2, 0.15, D);
+    sheet(6, 8, (t, s) => {
+      const x = (s - 0.5) * 5.2;
+      return [x * (0.5 + t * 0.5), 6.55 - t * 1.05, 3.65 + t * 0.4];
+    }, C, [0, 0.05, 1]);
+    for (const side of [-1, 1]) {
+      sheet(10, 5, (t, s) => [side * (2.55 + s * 1.35 + Math.sin(t * Math.PI) * 0.2), 5.05 - t * 10.1, 2.55 + Math.sin(t * Math.PI) * 0.3 - t * 0.25], C, [side * 0.2, 0, 1]);
+      sheet(9, 3, (t, s) => [side * (2.9 + s * 0.9), 4.7 - t * 9.4, 2.15 - t * 0.2], D, [side, 0, 0.6]);
+    }
+    sheet(8, 5, (t, s) => [(s - 0.5) * (3.4 + t), 5.8 - t * 10.5, -1.2 - t * 1.2], D, [0, 0, -1]);
     return g;
   };
   const withFace = (k, wear) => {
@@ -145,7 +131,7 @@
     palette[P.hairDk] = H.shade(t.hair, 0.85);
     palette[P.nose] = H.shade(t.skin, 1.18);
     const stock = H.head({ u, traits: { ...t, hairless: true } }, { palette, P });
-    const hair = merge(hairVox(u, palette, P), H.scaled(hairFront(), u));
+    const hair = H.scaled(hairFront(), u);
     body.headOpen = merge(stock.headOpen, H.scaled(facePaint(false), u), hair);
     body.headClosed = merge(stock.headClosed, H.scaled(facePaint(true), u), hair);
     return { H, body, u };
@@ -254,23 +240,24 @@
     return R;
   };
   const cloakGeo = (k) => {
-    const g = geometry(), hem = -k.legH + 0.2, open = 1.08, n = 12;
+    const g = geometry(), hem = -k.legH + 0.18, open = 0.86, n = 12;
     const a0 = Math.PI / 2 + open, a1 = Math.PI / 2 + Math.PI * 2 - open;
-    const rings = [[0.28, 0.22, hem, 0], [0.27, 0.21, hem + 0.1, 0], [0.26, 0.2, 0.02, 0], [0.25, 0.19, 0.16, 0], [0.24, 0.18, 0.3, 0], [0.23, 0.17, 0.42, 0], [0.2, 0.15, 0.5, 0]];
+    const rings = [[0.38, 0.27, hem, 0], [0.39, 0.26, 0.08, 0], [0.42, 0.26, 0.24, 0], [0.46, 0.28, 0.4, 0], [0.4, 0.24, 0.5, 0]];
     arc(g, rings, a0, a1, n, 0, RED_R, LINE_R);
-    arc(g, rings, a0, a1, n, 0.012, LINE_R, null);
-    arc(g, [[0.24, 0.18, 0.36, 0], [0.21, 0.16, 0.5, 0]], Math.PI / 2 + 0.75, Math.PI / 2 + Math.PI * 2 - 0.75, n, 0, RED_R, LINE_R);
-    arc(g, [[0.286, 0.226, hem + 0.01, 0], [0.278, 0.218, hem + 0.04, 0]], a0, a1, n, -0.004, LINE_R, null);
+    arc(g, rings, a0, a1, n, 0.014, LINE_R, null);
+    const mo = 0.36, b0 = Math.PI / 2 + mo, b1 = Math.PI / 2 + Math.PI * 2 - mo;
+    const cape = [[0.42, 0.26, 0.34, 0.02], [0.52, 0.3, 0.46, 0.012], [0.36, 0.22, 0.56, 0.006], [0.26, 0.18, 0.64, 0]];
+    arc(g, cape, b0, b1, n, 0, RED_R, LINE_R);
+    arc(g, cape, b0, b1, n, 0.012, LINE_R, null);
+    arc(g, [[0.39, 0.28, hem + 0.01, 0], [0.375, 0.265, hem + 0.038, 0]], a0, a1, n, -0.004, LINE_R, null);
     return g;
   };
   const hoodGeo = () => {
-    const g = geometry(), open = 0.8, n = 12;
+    const g = geometry(), open = 0.7, n = 12;
     const a0 = Math.PI / 2 + open, a1 = Math.PI / 2 + Math.PI * 2 - open;
-    const rings = [[0.24, 0.22, -0.06, 0.02], [0.3, 0.28, 0.04, 0.015], [0.32, 0.3, 0.16, 0.005], [0.32, 0.3, 0.3, 0], [0.28, 0.26, 0.42, -0.01], [0.16, 0.15, 0.54, -0.015], [0.035, 0.035, 0.63, -0.015]];
+    const rings = [[0.23, 0.21, 0.0, 0.012], [0.29, 0.27, 0.14, 0.006], [0.3, 0.28, 0.28, 0], [0.26, 0.24, 0.4, -0.008], [0.15, 0.14, 0.48, -0.008], [0.04, 0.04, 0.53, -0.004]];
     arc(g, rings, a0, a1, n, 0, RED_R, LINE_R);
-    arc(g, rings, a0, a1, n, 0.016, LINE_R, null);
-    arc(g, rings.slice(0, 5), a0, a0 + 0.12, 1, -0.006, LINE_R, null);
-    arc(g, rings.slice(0, 5), a1 - 0.12, a1, 1, -0.006, LINE_R, null);
+    arc(g, rings, a0, a1, n, 0.012, LINE_R, null);
     return g;
   };
   BL.characters.add({
@@ -288,7 +275,7 @@
         v.fill(2, 6, 7, 7, 4, 5, skin);
       },
       gear(k) {
-        const u = k.u, hide = k.color(LEATHER), white = k.color(CLOTH);
+        const u = k.u, hide = k.color(LEATHER);
         const arm = makeVox();
         arm.fill(0, 2, 5, 10, 0, 2, k.skinJ);
         arm.fill(0, 2, 2, 4, 0, 2, hide);
@@ -296,7 +283,7 @@
         k.parts.armR.geometry = k.parts.armL.geometry = k.vg(arm, { x: -1.5 * u, y: -11 * u, z: -1.5 * u });
         const leg = () => {
           const v = makeVox();
-          v.fill(0, 3, 4, 4, 0, 3, white);
+          v.fill(0, 3, 4, 4, 0, 3, k.color("#ffffff"));
           v.fill(0, 3, 0, 3, 0, 5, k.skinJ);
           return v;
         };
@@ -317,20 +304,21 @@
         ribbon(1.85, 7.6, -1.4, 2.05);
         H.slab(g, H.rect(-0.32, 0.32, 4.35, 5.05, 2.55, 0.06), F, 0.05, 1, "#e6b325", "#f6d56a", 0.7);
         body.torso = merge(body.torso, H.scaled(g, u));
+        const shorts = H.scaled(H.loft(geometry(), [[0.15, 1.85, 1.95, 0.45], [-0.35, 1.95, 2.05, 0.48], [-1.25, 1.75, 1.85, 0.42], [-1.5, 1.6, 1.7, 0.4]], "#ffffff"), u);
         const boot = () => {
           const b = geometry();
-          H.loft(b, [[-7.05, 1.55, 2.65, 0.34, 0, 0.62], [-6.4, 1.4, 2.3, 0.3, 0, 0.48]], "#3a2418");
-          H.loft(b, [[-6.35, 1.4, 1.75, 0.32, 0, 0.28], [-5.1, 1.45, 1.7, 0.32, 0, 0.22], [-3.9, 1.6, 1.85, 0.34, 0, 0.26], [-2.7, 1.85, 2.05, 0.36, 0, 0.32], [-2.05, 1.95, 2.15, 0.38, 0, 0.34]], LEATHER, [false, false]);
-          H.loft(b, [[-2.05, 2.05, 2.25, 0.4, 0, 0.36], [-1.75, 2.1, 2.3, 0.4, 0, 0.38]], "#4a2c18");
-          for (let i = 0; i < 6; i++) {
-            const y = -6.05 + i * 0.65;
-            H.slab(b, H.rect(-0.08, 0.08, y, y + 0.045, 2.15, 0), F, 0.018, 1, LACE);
+          H.loft(b, [[-7.05, 1.45, 2.45, 0.32, 0, 0.55], [-6.45, 1.28, 2.05, 0.28, 0, 0.4]], "#3a2418");
+          H.loft(b, [[-6.4, 1.15, 1.4, 0.28, 0, 0.16], [-5.1, 1.22, 1.38, 0.28, 0, 0.1], [-3.9, 1.32, 1.48, 0.3, 0, 0.14], [-2.9, 1.42, 1.58, 0.32, 0, 0.18]], LEATHER, [false, false]);
+          H.loft(b, [[-2.9, 1.58, 1.75, 0.34, 0, 0.22], [-2.55, 1.62, 1.8, 0.34, 0, 0.24]], "#8a5a32");
+          for (let i = 0; i < 5; i++) {
+            const y = -6.0 + i * 0.6;
+            H.slab(b, H.rect(-0.07, 0.07, y, y + 0.04, 1.85, 0), F, 0.016, 1, LACE);
           }
           return H.scaled(b, u);
         };
         const worn = boot();
-        body.leg = merge(body.leg, worn);
-        body.legL = merge(body.legL, worn);
+        body.leg = merge(body.leg, shorts, worn);
+        body.legL = merge(body.legL, shorts, worn);
         return body;
       },
       club: (k) => ({ default: swordGeometry(k.h), rest: { x: 0.95, z: 0 }, carry: { x: 0.95, z: 0 } }),
