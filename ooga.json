@@ -1,1 +1,6 @@
-{ "standard": 1, "characters": ["SVRNSociety"] }
+{
+  "standard": 2,
+  "characters": [
+    "SVRNSociety"
+  ]
+}
